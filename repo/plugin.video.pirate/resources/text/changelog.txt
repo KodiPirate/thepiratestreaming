@@ -1,3 +1,8 @@
+[COLOR dodgerblue][B]Version 2.2.116[/B][/COLOR]
+- Fix Real-Debrid file selection, TorBox transfer handling, Premiumize links and Easynews URL encoding.
+- Keep the outlined Extras buttons after startup. Update credits and license notices.
+- The companion skin update removes legacy Skin Settings links, the TMDb Helper browse menu and the TV Guide scrollbar.
+
 [COLOR dodgerblue][B]Version 2.2.115[/B][/COLOR]
 - Accept AllDebrid playback URLs with a query string or no file extension.
 - Keep first-run setup available after an interrupted launch. Show update notes once Home is idle and retry if the skin reloads.

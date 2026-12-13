@@ -126,10 +126,9 @@
         <width>1790</width>
         <height>736</height>
         <onleft>58</onleft>
-        <onright>60</onright>
+        <onright>58</onright>
         <onup>58</onup>
         <ondown>58</ondown>
-        <pagecontrol>60</pagecontrol>
         <autoscroll>false</autoscroll>
         <scrolltime tween="quadratic">250</scrolltime>
         <viewtype label="TV Guide">TV Guide</viewtype>
@@ -213,16 +212,6 @@
           </control>
           <include>PirateGuideTimeBlocks</include>
         </focusedlayout>
-      </control>
-      <control type="scrollbar" id="60">
-        <right>28</right>
-        <top>278</top>
-        <width>20</width>
-        <height>736</height>
-        <onleft>58</onleft>
-        <onright>58</onright>
-        <onup>60</onup>
-        <ondown>60</ondown>
       </control>
     </control>
   </include>

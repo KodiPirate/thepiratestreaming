@@ -16,4 +16,6 @@ The defaults are 50 package ZIPs or 200 MiB of ZIPs, and 500 MiB of thumbnails. 
 - A busy installer, playback, TV Guide preparation, shutdown, or an unreadable installer state stops cleanup. Manual and startup runs share the same age limits and an exclusive lock. Recent or changing files are retained.
 - Startup cleanup defaults to enabled. When eligible files exist, the service asks for permission before the first deletion. The user can allow recurring cleanup, skip this launch, or turn it off. Startup thumbnail clearing remains a separate opt-in. The storage monitor never grants cleanup permission.
 
+KodiPirate licenses the original Pirate Maintenance code in this edition under GPL-3.0-only (see LICENSE). Earlier releases retain their GPL v2.0 license (see COPYING-GPL-2.0.txt). Pirate artwork is copyright The Pirate Streaming, all rights reserved.
+
 EZ Maintenance+ was inspected as a functional reference. Pirate Maintenance uses its own implementation and has no dependency on EZ Maintenance+.

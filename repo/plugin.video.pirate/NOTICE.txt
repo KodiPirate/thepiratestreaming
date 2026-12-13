@@ -1,9 +1,11 @@
-The Pirate video add-on is maintained by KodiPirate.
-Based on Fen Light AM by AnonyMouse and Fen Light by Tikipeter.
+The Pirate Streaming is maintained by KodiPirate.
+Original Pirate code is licensed under GPL-3.0-only. See LICENSE.txt.
 
-The maintainer records that the upstream projects invited forks. The archived Fen Light AM 2.1.22 package identifies both authors and supplies no add-on-wide license text. Existing file-level notices apply.
+The video add-on is based on FenLightAM by AnonyMouse and Fen Light by Tikipeter.
+The archived Fen Light 2.0.04 and FenLightAM 2.1.22 packages specify no
+add-on-wide license. Their code is outside the scope of the Pirate GPL grant.
+Archive: https://github.com/RPDevs-Vault/FenlightAnonyMouse.github.io/tree/ff8eb0e37deea13424c70dc8a013bed587935786/packages
 
-Segno is distributed under the BSD 3-Clause License. See resources/lib/segno/LICENSE.
-Original Pirate branding, boot video and audio are copyright The Pirate Streaming. All rights reserved for those assets.
-
-Source and upstream acknowledgments: https://github.com/KodiPirate/thepiratestreaming
+Segno by Lars Heuer is licensed under BSD-3-Clause. See resources/lib/segno/LICENSE.
+Pirate branding, artwork, boot video and audio are copyright The Pirate Streaming.
+All rights reserved for these assets.

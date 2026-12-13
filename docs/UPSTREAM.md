@@ -2,6 +2,8 @@
 
 The Pirate video add-on is based on AnonyMouse’s Fen Light AM, a fork of Tikipeter’s Fen Light. [Fen Light](https://github.com/Tikipeter/Tikipeter.github.io) · [Fen Light AM archive](https://github.com/RPDevs-Vault/FenlightAnonyMouse.github.io/tree/main/packages)
 
+The archived Fen Light 2.0.04 and FenLightAM 2.1.22 packages specify no add-on-wide license. GPL-3.0-only covers KodiPirate’s original code. Segno is distributed under BSD-3-Clause. [Archived releases](https://github.com/RPDevs-Vault/FenlightAnonyMouse.github.io/tree/ff8eb0e37deea13424c70dc8a013bed587935786/packages) · [License scope](../LICENSE.md) · [Segno license](../repo/plugin.video.pirate/resources/lib/segno/LICENSE)
+
 The skin comes from Titan by marcelveldt, Titan BINGIE by cartman.dos, and BINGIE MOD by AchillesPunks, HugoL, matke and other contributors. The Pirate Streaming created the Pirate branding, UI sounds and boot video. [BINGIE MOD](https://github.com/AchillesPunks/skin.titan.bingie.mod) · [BINGIE](https://github.com/ntls2000/skin.bingie)
 
 ## Add-ons and libraries

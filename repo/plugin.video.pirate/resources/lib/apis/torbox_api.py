@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from threading import Thread
+from contextlib import contextmanager
 from urllib.parse import urlencode
 from caches.settings_cache import get_setting, set_setting
 from caches.main_cache import cache_object
@@ -100,52 +100,47 @@ class TorBoxAPI:
 		if not result['success']: return ''
 		return result['data'].get('torrent_id', '')
 
+	@contextmanager
+	def transfer(self, magnet_url, keep=False):
+		existing_ids = None
+		if not keep:
+			try:
+				result = self._get('torrents/mylist', {'bypass_cache': 'true', 'files': 'false', 'limit': 1000})
+				rows = result['data']
+				# A full page cannot establish whether an older transfer belongs to the user.
+				if result['success'] and isinstance(rows, list) and len(rows) < 1000:
+					existing_ids = {int(row['id']) for row in rows}
+			except (KeyError, TypeError, ValueError, OSError):
+				pass
+		torrent = self.add_magnet(magnet_url)
+		torrent_id = int(torrent['data']['torrent_id']) if torrent and torrent['success'] else None
+		try:
+			yield torrent_id
+		finally:
+			if torrent_id is not None and existing_ids is not None and torrent_id not in existing_ids:
+				try: self.delete_torrent(torrent_id)
+				except Exception: pass
+
+	def pack_files(self, torrent_id):
+		if torrent_id is None: return []
+		files = self.torrent_info(torrent_id)['data']['files'] or []
+		extensions = tuple(supported_video_extensions())
+		return [{'link': '%d,%d' % (torrent_id, item['id']), 'filename': item['short_name'], 'size': item['size']}
+				for item in files if item['short_name'].lower().endswith(extensions)]
+
 	def resolve_magnet(self, magnet_url, info_hash, store_to_cloud, title, season, episode):
 		try:
-			file_url, match, torrent_id = None, False, None
-			extensions = supported_video_extensions()
-			extras_filter = extras()
-			extras_filtering_list = tuple(i for i in extras_filter if not i in title.lower())
-			torrent = self.add_magnet(magnet_url)
-			if not torrent['success']: return None
-			torrent_id = torrent['data']['torrent_id']
-			torrent_files = self.torrent_info(torrent_id)
-			files = torrent_files['data']['files']
-			selected_files = [{'url': '%d,%d' % (torrent_id, item['id']), 'filename': item['short_name'], 'size': item['size']} \
-							for item in files if item['short_name'].lower().endswith(tuple(extensions))]
-			if not selected_files: return None
-			if season:
-				selected_files = [i for i in selected_files if seas_ep_filter(season, episode, i['filename'])]
-			else:
-				if self._m2ts_check(selected_files): return None
-				selected_files = [i for i in selected_files if not any(x in i['filename'] for x in extras_filtering_list)]
-				selected_files.sort(key=lambda k: k['size'], reverse=True)
-			if not selected_files: return None
-			file_key = selected_files[0]['url']
-			file_url = self.unrestrict_link(file_key)
-			if not store_to_cloud: Thread(target=self.delete_torrent, args=(torrent_id,)).start()
-			return file_url
-		except:
-			if torrent_id: self.delete_torrent(torrent_id)
-			return None
-
-	def display_magnet_pack(self, magnet_url, info_hash):
-		from modules.source_utils import supported_video_extensions
-		try:
-			torrent_id = None
-			extensions = supported_video_extensions()
-			torrent = self.add_magnet(magnet_url)
-			if not torrent['success']: return None
-			torrent_id = torrent['data']['torrent_id']
-			torrent_files = self.torrent_info(torrent_id)
-			files = torrent_files['data']['files']
-			torrent_files = [{'link': '%d,%d' % (torrent_id, item['id']), 'filename': item['short_name'], 'size': item['size']} \
-							for item in files if item['short_name'].lower().endswith(tuple(extensions))]
-			Thread(target=self.delete_torrent, args=(torrent_id,)).start()
-			return torrent_files or None
-		except Exception:
-			if torrent_id: self.delete_torrent(torrent_id)
-			return None
+			with self.transfer(magnet_url, keep=store_to_cloud) as torrent_id:
+				files = self.pack_files(torrent_id)
+				if season:
+					files = [item for item in files if seas_ep_filter(season, episode, item['filename'])]
+				else:
+					if self._m2ts_check(files): return None
+					excluded = [word for word in extras() if word not in title.lower()]
+					files = [item for item in files if not any(word in item['filename'] for word in excluded)]
+					files.sort(key=lambda item: item['size'], reverse=True)
+				if files: return self.unrestrict_link(files[0]['link'])
+		except Exception: return None
 
 	def _m2ts_check(self, folder_items):
 		for item in folder_items:

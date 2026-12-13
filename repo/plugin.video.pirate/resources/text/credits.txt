@@ -1,14 +1,15 @@
 [B]The Pirate Streaming[/B]
-Maintained by KodiPirate.
+Maintained by KodiPirate. Pirate artwork, boot video and UI sounds by The Pirate Streaming.
 
 [B]Video add-on and skin[/B]
-AnonyMouse developed FenLightAM, the base for The Pirate video add-on. FenLightAM builds on FenLight by TikiPeter.
-The Pirate Skin is based on the BINGIE Mod team's work.
+Fen Light by Tikipeter. FenLightAM by AnonyMouse.
+Titan by marcelveldt, Titan BINGIE by cartman.dos, and BINGIE MOD by AchillesPunks, HugoL, matke and contributors.
 
 [B]Kodi and tools[/B]
-The Pirate Streaming created the Pirate branding, boot video and UI sounds. Team Kodi developed Kodi. kittmaster developed Kodi Texture Tool.
-Pirate Shortcuts credits BigNoid, marcelveldt, SiLVO and anxdpanic. CocoScrapers is by CocoJoe.
-Keyboard autocompletion credits Philipp Temminghoff (phil65), sualfred, xulek and finkleandeinhorn.
+Kodi by Team Kodi. Kodi Texture Tool by kittmaster. TMDb Helper by jurialmunkey.
+Skin Shortcuts by BigNoid, marcelveldt, SiLVO, anxdpanic and contributors. CocoScrapers by CocoJoe.
+Keyboard autocompletion by Philipp Temminghoff (phil65), sualfred, xulek and finkleandeinhorn.
 
 [B]Repository[/B]
-Goldenfreddy0703 and drinfernoo provided repository structure and examples. peno64 helped with the repository URL.
+Repository examples by Goldenfreddy0703 and drinfernoo. Repository URL assistance from peno64.
+Original Pirate code is licensed under GPL-3.0-only. Upstream code, fonts and libraries retain their own terms. See the notices in each add-on.

@@ -640,7 +640,7 @@ class ExtrasUtils:
                             <height>390</height>
                             <onup>{p_container_no}</onup>
                             <ondown>{n_container_no}</ondown>
-                           <texturefocus colordiffuse="$INFO[Skin.String(ButtonFocusColor)]" border="30">fenlight_common/circle.png</texturefocus>
+                           <texturefocus border="12">pirate-settings/focus.png</texturefocus>
                             <texturenofocus colordiffuse="$INFO[Skin.String(GeneralPanelsColor)]" border="30">fenlight_common/circle.png</texturenofocus>
                         </control>
                         <control type="textbox">
@@ -969,7 +969,7 @@ class ExtrasUtils:
                             <font>font13</font> <!-- FENLIGHT_30 -->
                            <textcolor>$INFO[Skin.String(GeneralTextColor)]</textcolor>
                             <focusedcolor>$INFO[Skin.String(ButtonFocusTextColor)]</focusedcolor>
-                           <texturefocus colordiffuse="$INFO[Skin.String(ButtonFocusColor)]" border="30">fenlight_common/circle.png</texturefocus>
+                           <texturefocus border="12">pirate-settings/focus.png</texturefocus>
                             <texturenofocus colordiffuse="$INFO[Skin.String(GeneralPanelsColor)]" border="30">fenlight_common/circle.png</texturenofocus>
                             <align>center</align>
                             <aligny>center</aligny>
@@ -986,7 +986,7 @@ class ExtrasUtils:
                             <font>font13</font> <!-- FENLIGHT_30 -->
                            <textcolor>$INFO[Skin.String(GeneralTextColor)]</textcolor>
                             <focusedcolor>$INFO[Skin.String(ButtonFocusTextColor)]</focusedcolor>
-                            <texturefocus colordiffuse="$INFO[Skin.String(ButtonFocusColor)]" border="30">fenlight_common/circle.png</texturefocus>
+                            <texturefocus border="12">pirate-settings/focus.png</texturefocus>
                             <texturenofocus colordiffuse="$INFO[Skin.String(GeneralPanelsColor)]" border="30">fenlight_common/circle.png</texturenofocus>
                             <align>center</align>
                             <aligny>center</aligny>
@@ -1003,7 +1003,7 @@ class ExtrasUtils:
                             <font>font13</font> <!-- FENLIGHT_30 -->
                            <textcolor>$INFO[Skin.String(GeneralTextColor)]</textcolor>
                             <focusedcolor>$INFO[Skin.String(ButtonFocusTextColor)]</focusedcolor>
-                            <texturefocus colordiffuse="$INFO[Skin.String(ButtonFocusColor)]" border="30">fenlight_common/circle.png</texturefocus>
+                            <texturefocus border="12">pirate-settings/focus.png</texturefocus>
                             <texturenofocus colordiffuse="$INFO[Skin.String(GeneralPanelsColor)]" border="30">fenlight_common/circle.png</texturenofocus>
                             <align>center</align>
                             <aligny>center</aligny>
@@ -1020,7 +1020,7 @@ class ExtrasUtils:
                             <font>font13</font> <!-- FENLIGHT_30 -->
                            <textcolor>$INFO[Skin.String(GeneralTextColor)]</textcolor>
                             <focusedcolor>$INFO[Skin.String(ButtonFocusTextColor)]</focusedcolor>
-                            <texturefocus colordiffuse="$INFO[Skin.String(ButtonFocusColor)]" border="30">fenlight_common/circle.png</texturefocus>
+                            <texturefocus border="12">pirate-settings/focus.png</texturefocus>
                             <texturenofocus colordiffuse="$INFO[Skin.String(GeneralPanelsColor)]" border="30">fenlight_common/circle.png</texturenofocus>
                             <align>center</align>
                             <aligny>center</aligny>
@@ -1039,7 +1039,7 @@ class ExtrasUtils:
                             <font>font13</font> <!-- FENLIGHT_30 -->
                            <textcolor>$INFO[Skin.String(GeneralTextColor)]</textcolor>
                             <focusedcolor>$INFO[Skin.String(ButtonFocusTextColor)]</focusedcolor>
-                            <texturefocus colordiffuse="$INFO[Skin.String(ButtonFocusColor)]" border="30">fenlight_common/circle.png</texturefocus>
+                            <texturefocus border="12">pirate-settings/focus.png</texturefocus>
                             <texturenofocus colordiffuse="$INFO[Skin.String(GeneralPanelsColor)]" border="30">fenlight_common/circle.png</texturenofocus>
                             <align>center</align>
                             <aligny>center</aligny>
@@ -1056,7 +1056,7 @@ class ExtrasUtils:
                             <font>font13</font> <!-- FENLIGHT_30 -->
                            <textcolor>$INFO[Skin.String(GeneralTextColor)]</textcolor>
                             <focusedcolor>$INFO[Skin.String(ButtonFocusTextColor)]</focusedcolor>
-                            <texturefocus colordiffuse="$INFO[Skin.String(ButtonFocusColor)]" border="30">fenlight_common/circle.png</texturefocus>
+                            <texturefocus border="12">pirate-settings/focus.png</texturefocus>
                             <texturenofocus colordiffuse="$INFO[Skin.String(GeneralPanelsColor)]" border="30">fenlight_common/circle.png</texturenofocus>                         <align>center</align>
                             <aligny>center</aligny>
                         </control>
@@ -1072,7 +1072,7 @@ class ExtrasUtils:
                             <font>font13</font> <!-- FENLIGHT_30 -->
                            <textcolor>$INFO[Skin.String(GeneralTextColor)]</textcolor>
                             <focusedcolor>$INFO[Skin.String(ButtonFocusTextColor)]</focusedcolor>
-                            <texturefocus colordiffuse="$INFO[Skin.String(ButtonFocusColor)]" border="30">fenlight_common/circle.png</texturefocus>
+                            <texturefocus border="12">pirate-settings/focus.png</texturefocus>
                             <texturenofocus colordiffuse="$INFO[Skin.String(GeneralPanelsColor)]" border="30">fenlight_common/circle.png</texturenofocus>
                             <align>center</align>
                             <aligny>center</aligny>
@@ -1089,7 +1089,7 @@ class ExtrasUtils:
                             <font>font13</font> <!-- FENLIGHT_30 -->
                            <textcolor>$INFO[Skin.String(GeneralTextColor)]</textcolor>
                             <focusedcolor>$INFO[Skin.String(ButtonFocusTextColor)]</focusedcolor>
-                            <texturefocus colordiffuse="$INFO[Skin.String(ButtonFocusColor)]" border="30">fenlight_common/circle.png</texturefocus>
+                            <texturefocus border="12">pirate-settings/focus.png</texturefocus>
                             <texturenofocus colordiffuse="$INFO[Skin.String(GeneralPanelsColor)]" border="30">fenlight_common/circle.png</texturenofocus>
                             <align>center</align>
                             <aligny>center</aligny>

@@ -1,4 +1,4 @@
-<addon id="plugin.video.pirate" name="The Pirate Streaming" provider-name="KodiPirate" version="2.2.115">
+<addon id="plugin.video.pirate" name="The Pirate Streaming" provider-name="KodiPirate" version="2.2.116">
     <requires>
         <import addon="xbmc.python" version="3.0.0"/>
         <import addon="script.module.pil" version="1.1.7"/>
@@ -15,12 +15,12 @@
         <description lang="en">Main media add-on for The Pirate, providing browsing and playback through your configured services and helpers.</description>
         <platform>all</platform>
 		<disclaimer lang="en">The author of this addon does not host any of the content which is found and has no affiliation with any of the content providers.</disclaimer>
-        <license>Fen Light terms unconfirmed. See NOTICE.txt for component licenses.</license>
+        <license>GPL-3.0-only (original Pirate code). See NOTICE.txt for inherited code and assets.</license>
         <source>https://github.com/KodiPirate/thepiratestreaming/tree/main/repo/plugin.video.pirate</source>
         <assets>
             <icon>pirate-branding-20261125-icon.png</icon>
             <fanart>pirate-branding-20261125-fanart.jpg</fanart>
         </assets>
-        <news>AllDebrid playback now accepts unlocked links with a query string or no file extension. First-run setup records completion when dismissed. An interrupted update notice stays pending.</news>
+        <news>Correct Real-Debrid file selection, TorBox transfer handling, Premiumize links and Easynews URL encoding. Keep the outlined focus style when Extras is rebuilt. Update credits and license notices.</news>
     </extension>
 </addon>
