@@ -102,14 +102,6 @@
                     </control>
                 </focusedlayout>
                 <content>
-                    <item id="11">
-                        <description>Skin Settings</description>
-                        <label>$LOCALIZE[20077]</label>
-                        <label2>$LOCALIZE[31407]</label2>
-                        <onclick>activatewindow(skinsettings)</onclick>
-                        <icon>special://skin/extras/media/backgrounds/settings_bingie.jpg</icon>
-                        <thumb>addonskin.png</thumb>
-                    </item>
                     <item id="1">
                         <description>Interface</description>
                         <label>$LOCALIZE[14206]</label>

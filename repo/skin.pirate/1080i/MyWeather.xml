@@ -78,15 +78,6 @@
 					<onclick>Skin.ToggleSetting(MyWeatherDisableFanArt)</onclick>
 					<selected>Skin.HasSetting(MyWeatherDisableFanArt)</selected>
 				</control>				
-                <control type="button" id="84403">
-                    <!--Open Skin settings-->
-                    <include>SideBladeMenuButton</include>
-                    <label>$LOCALIZE[20077]</label>
-                    <onclick>ClearProperty(ShowViewSubMenu,Home)</onclick>
-                    <onclick>SetFocus(5000)</onclick>
-                    <onclick>SetProperty(SkinSettingSection,6,Home)</onclick>
-                    <onclick>ActivateWindow(1105)</onclick>
-                </control>
             </control>
             <control type="label">
                 <!--Location Label UnFocus-->

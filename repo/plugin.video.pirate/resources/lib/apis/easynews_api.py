@@ -98,7 +98,7 @@ class EasyNewsAPI:
 					from modules.kodi_utils import logger
 					logger('easynews API Exception', str(e))
 		down_url = files.get('downURL')
-		download_url = 'https://%s:%s@members.easynews.com/dl' % (quote(self.username), quote(self.password))
+		download_url = 'https://%s:%s@members.easynews.com/dl' % (quote(self.username, safe=''), quote(self.password, safe=''))
 		dl_farm, dl_port = files.get('dlFarm'), files.get('dlPort')
 		total_results, total_pages = files.get('results'), files.get('numPages')
 		files = files.get('data', [])
@@ -136,7 +136,7 @@ class EasyNewsAPI:
 					from modules.kodi_utils import logger
 					logger('easynews API Exception', str(e))
 		down_url = files.get('downURL')
-		streaming_url = 'https://%s:%s@members.easynews.com/dl' % (quote(self.username), quote(self.password))
+		streaming_url = 'https://%s:%s@members.easynews.com/dl' % (quote(self.username, safe=''), quote(self.password, safe=''))
 		dl_farm, dl_port = files.get('dlFarm'), files.get('dlPort')
 		files = files.get('data', [])
 		results = list(_process())
@@ -169,11 +169,10 @@ class EasyNewsAPI:
 
 	def resolve_easynews(self, url_dl, use_non_seekable=False):
 		headers = {'Authorization': self.auth}
-		response = session.get(url_dl, headers=headers, stream=True, timeout=20)
-		if not response.ok: return None
-		if use_non_seekable: resolved_link = response.url + '|seekable=0'
-		else: resolved_link = response.url
-		return resolved_link
+		with session.get(url_dl, headers=headers, stream=True, timeout=20) as response:
+			if not response.ok: return None
+			return response.url + '|seekable=0' if use_non_seekable else response.url
+
 
 EasyNews = EasyNewsAPI()
 

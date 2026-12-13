@@ -24,30 +24,31 @@ def runner(params):
 	elif action == 'meta.pack':
 		from modules.source_utils import find_season_in_release_title
 		provider = params['provider']
-		try:
-			debrid_files, debrid_function = Sources().debridPacks(provider, params['name'], params['magnet_url'], params['info_hash'], download=True)
+		with Sources().pack_files(provider, params['magnet_url'], params['info_hash']) as (debrid_files, _):
+			if not debrid_files: return kodi_utils.notification('No URL found for Download. Pick another Source.')
 			pack_choices = [dict(params, **{'pack_files':item}) for item in debrid_files]
-			icon = {'Real-Debrid': 'realdebrid', 'Premiumize.me': 'premiumize', 'AllDebrid': 'alldebrid', 'Torbox': 'torbox'}[provider]
-		except: return kodi_utils.notification('No URL found for Download. Pick another Source.')
-		default_icon = kodi_utils.get_icon(icon)
-		chosen_list = select_pack_item(pack_choices, default_icon)
-		if not chosen_list: return
-		show_package = json.loads(params['source']).get('package') == 'show'
-		meta  = json.loads(chosen_list[0].get('meta'))
-		image = meta.get('poster') or kodi_utils.get_icon('box_office')
-		default_name = '%s (%s)' % (clean_file_name(get_title(meta)), get_year(meta))
-		default_foldername = kodi_utils.kodi_dialog().input('Title', defaultt=default_name)
-		multi_downloads = []
-		multi_downloads_append = multi_downloads.append
-		for item in chosen_list:
-			if show_package:
-				season = find_season_in_release_title(item['pack_files']['filename'])
-				if season:
-					meta['season'] = season
-					item['meta'] = json.dumps(meta)
-					item['default_foldername'] = default_foldername
-			multi_downloads_append((Thread(target=Downloader(item).run), clean_file_name(item['pack_files']['filename'])))
-		download_threads_manager(multi_downloads, image)
+			icon = {'Real-Debrid': 'realdebrid', 'Premiumize.me': 'premiumize', 'AllDebrid': 'alldebrid', 'TorBox': 'torbox'}[provider]
+			default_icon = kodi_utils.get_icon(icon)
+			chosen_list = select_pack_item(pack_choices, default_icon)
+			if not chosen_list: return
+			show_package = json.loads(params['source']).get('package') == 'show'
+			meta  = json.loads(chosen_list[0].get('meta'))
+			image = meta.get('poster') or kodi_utils.get_icon('box_office')
+			default_name = '%s (%s)' % (clean_file_name(get_title(meta)), get_year(meta))
+			default_foldername = kodi_utils.kodi_dialog().input('Title', defaultt=default_name)
+			multi_downloads = []
+			multi_downloads_append = multi_downloads.append
+			for item in chosen_list:
+				if show_package:
+					season = find_season_in_release_title(item['pack_files']['filename'])
+					if season:
+						meta['season'] = season
+						item['meta'] = json.dumps(meta)
+						item['default_foldername'] = default_foldername
+				multi_downloads_append((Thread(target=Downloader(item).run), clean_file_name(item['pack_files']['filename'])))
+			download_threads_manager(multi_downloads, image)
+			if provider == 'TorBox':
+				for worker, _ in multi_downloads: worker.join()
 	else: Downloader(params).run()
 
 def download_threads_manager(multi_downloads, image):
@@ -161,9 +162,10 @@ class Downloader:
 			if self.action == 'meta.single':
 				try:
 					source = json.loads(self.source)
-					if source.get('scrape_provider', '') == 'easynews': source['url_dl'] = source['down_url']
-					url = Sources().resolve_sources(source, meta=self.meta)
-					if 'torbox' in url:
+					if source.get('scrape_provider') == 'easynews' and source.get('down_url'):
+						url = source['down_url']
+					else: url = Sources().resolve_sources(source, meta=self.meta)
+					if url and (source.get('cache_provider') == 'TorBox' or source.get('scrape_provider') == 'tb_cloud'):
 						from apis.torbox_api import TorBoxAPI
 						url = TorBoxAPI().add_headers_to_url(url)
 				except: pass
@@ -183,7 +185,7 @@ class Downloader:
 					url = debrid_function().add_headers_to_url(url)
 				elif self.provider == 'TorBox':
 					url = debrid_function().unrestrict_link(url)
-					url = debrid_function().add_headers_to_url(url)
+					if url: url = debrid_function().add_headers_to_url(url)
 		else:
 			if self.action.startswith('cloud'):
 				if '_direct' in self.action:

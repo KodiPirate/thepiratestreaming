@@ -73,12 +73,8 @@ class source:
 	def _scrape_folders(self, folder_info):
 		try:
 			folder_files = RealDebrid.user_cloud_info(folder_info)
-			contents = [i for i in folder_files['files'] if i['selected'] == 1 and i['path'].lower().endswith(tuple(self.extensions))]
-			file_urls = folder_files['links']
+			contents = RealDebrid.selected_video_files(folder_files, self.extensions)
 			scrape_results_append = self.scrape_results.append
-			for c, i in enumerate(contents):
-				try: i.update({'url_link': file_urls[c]})
-				except: pass
 			contents.sort(key=lambda k: k['path'])
 			for item in contents:
 				normalized = normalize(item['path'])

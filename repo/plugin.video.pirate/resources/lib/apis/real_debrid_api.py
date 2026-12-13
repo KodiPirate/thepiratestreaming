@@ -186,15 +186,24 @@ class RealDebridAPI:
 
 	def delete_torrent(self, folder_id):
 		if self.token in ('empty_setting', ''): return None
-		url = 'torrents/delete/%s&auth_token=%s' % (folder_id, self.token)
-		response = requests.delete(self.base_url + url, timeout=20)
+		url = 'torrents/delete/%s' % folder_id
+		response = requests.delete(self.base_url + url, headers={'Authorization': 'Bearer %s' % self.token}, timeout=20)
 		return response
 
 	def delete_download(self, download_id):
 		if self.token in ('empty_setting', ''): return None
-		url = 'downloads/delete/%s&auth_token=%s' % (download_id, self.token)
-		response = requests.delete(self.base_url + url, timeout=20)
+		url = 'downloads/delete/%s' % download_id
+		response = requests.delete(self.base_url + url, headers={'Authorization': 'Bearer %s' % self.token}, timeout=20)
 		return response
+
+	@staticmethod
+	def selected_video_files(info, extensions):
+		# RD supplies one link per selected file, including subtitles and other non-video files.
+		selected = [item for item in info['files'] if item['selected']]
+		links = info['links']
+		if len(selected) != len(links): return []
+		return [dict(item, url_link=link) for item, link in zip(selected, links)
+				if item['path'].lower().endswith(tuple(extensions))]
 
 	def resolve_magnet(self, magnet_url, info_hash, store_to_cloud, title, season, episode):
 		compare_title = re.sub(r'[^A-Za-z0-9]+', '.', title.replace('\'', '').replace('&', 'and').replace('%', '.percent')).lower()
@@ -221,7 +230,7 @@ class RealDebridAPI:
 			if not transfer_finished:
 				self.delete_torrent(torrent_id)
 				return None
-			files = [i for i in torrent_info['files'] if i['selected'] == 1 and i['path'].lower().endswith(tuple(extensions))]
+			files = self.selected_video_files(torrent_info, extensions)
 			selected_files = [(idx, i) for idx, i in enumerate(files)]
 			selected_files = sorted(selected_files, key=lambda x: x[1]['bytes'], reverse=True)
 			match = False
@@ -249,7 +258,7 @@ class RealDebridAPI:
 					if any(x in filename_info for x in extras_filter): continue
 					match, index = True, value[0]; break
 			if match:
-				rd_link = torrent_info['links'][index]
+				rd_link = files[index]['url_link']
 				file_url = self.unrestrict_link(rd_link)
 				if file_url.endswith('rar'): file_url = None
 				if not any(file_url.lower().endswith(x) for x in extensions): file_url = None

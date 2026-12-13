@@ -642,16 +642,6 @@
 			Control.IsVisible(526) | Control.IsVisible(527) | Control.IsVisible(528)
             </visible>
 		</control>
-        <control type="button" id="20077">
-            <!--Open Skin settings-->
-            <include>SideBladeMenuButton</include>
-            <label>$LOCALIZE[20077]</label>
-            <onclick>ClearProperty(ShowViewSubMenu,Home)</onclick>
-            <onclick>SetFocus(5000)</onclick>
-            <onclick condition="!String.StartsWith(Window(Home).property(contenttype),tv)">SetProperty(SkinSettingSection,17,Home)</onclick>
-            <onclick condition="String.StartsWith(Window(Home).property(contenttype),tv)">SetProperty(SkinSettingSection,18,Home)</onclick>
-            <onclick>ActivateWindow(1105)</onclick>
-        </control>
 
 	</include>
     

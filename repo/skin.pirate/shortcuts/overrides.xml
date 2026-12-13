@@ -113,7 +113,6 @@
 		
 		<!-- xbmc commands -->
 		<node label="32054">
-			<shortcut label="20077" icon="common/skin-settings.png">ActivateWindow(SkinSettings)</shortcut>
 			<shortcut label="10004" icon="common/settings1.png">ActivateWindow(Settings)</shortcut>
 			<shortcut label="20126" icon="common/lock.png">System.LogOff</shortcut>
             <shortcut label="31501" icon="common/reload-skin.png">ReloadSkin</shortcut>

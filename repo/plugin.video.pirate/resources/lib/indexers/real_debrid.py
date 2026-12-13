@@ -102,9 +102,7 @@ def browse_rd_cloud(folder_id):
 	icon, fanart = kodi_utils.get_icon('realdebrid'), kodi_utils.get_addon_fanart()
 	handle = int(sys.argv[1])
 	cloud_files = RealDebrid.user_cloud_info(folder_id)
-	c_files = cloud_files['files']
-	files = [i for i in c_files if i['selected'] == 1 and i['path'].lower().endswith(tuple(supported_video_extensions()))]
-	file_info = [dict(i, **{'url_link': cloud_files['links'][idx]}) for idx, i in enumerate(files)]
+	file_info = RealDebrid.selected_video_files(cloud_files, supported_video_extensions())
 	pack_info = sorted(file_info, key=lambda k: k['path'])
 	kodi_utils.add_items(handle, list(_builder()))
 	kodi_utils.set_content(handle, 'files')

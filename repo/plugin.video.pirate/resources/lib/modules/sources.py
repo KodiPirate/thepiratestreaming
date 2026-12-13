@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import json
 import time
+from contextlib import ExitStack, contextmanager
 from threading import Thread
 from windows.base_window import open_window, create_window
 from caches.episode_groups_cache import episode_groups_cache
@@ -601,24 +602,32 @@ class Sources():
 		del self.progress_thread
 		self.progress_dialog, self.progress_thread = None, None
 
-	def debridPacks(self, debrid_provider, name, magnet_url, info_hash, download=False):
-		kodi_utils.show_busy_dialog()
-		debrid_info = {'Real-Debrid': 'rd_browse', 'Premiumize.me': 'pm_browse', 'AllDebrid': 'ad_browse', 'TorBox': 'tb_browse'}[debrid_provider]
-		debrid_function = self.debrid_importer(debrid_info)
-		try: debrid_files = debrid_function().display_magnet_pack(magnet_url, info_hash)
-		except: debrid_files = None
-		kodi_utils.hide_busy_dialog()
-		if not debrid_files: return kodi_utils.notification('Error')
-		debrid_files.sort(key=lambda k: k['filename'].lower())
-		if download: return debrid_files, debrid_function
-		list_items = [{'line1': '%.2f GB | %s' % (float(item['size'])/1073741824, clean_file_name(item['filename']).upper())} for item in debrid_files]
-		kwargs = {'items': json.dumps(list_items), 'heading': name, 'enumerate': 'true', 'narrow_window': 'true'}
-		chosen_result = kodi_utils.select_dialog(debrid_files, **kwargs)
-		if chosen_result is None: return None
-		link = self.resolve_internal(debrid_info, chosen_result['link'], '')
-		name = chosen_result['filename']
+	@contextmanager
+	def pack_files(self, provider, magnet_url, info_hash):
+		debrid_info = {'Real-Debrid': 'rd_browse', 'Premiumize.me': 'pm_browse', 'AllDebrid': 'ad_browse', 'TorBox': 'tb_browse'}[provider]
+		client = self.debrid_importer(debrid_info)()
+		with ExitStack() as scope:
+			kodi_utils.show_busy_dialog()
+			try:
+				if provider == 'TorBox':
+					torrent_id = scope.enter_context(client.transfer(magnet_url))
+					files = client.pack_files(torrent_id)
+				else:
+					files = client.display_magnet_pack(magnet_url, info_hash)
+			except Exception: files = None
+			finally: kodi_utils.hide_busy_dialog()
+			yield sorted(files or [], key=lambda item: item['filename'].lower()), debrid_info
+
+	def debridPacks(self, debrid_provider, name, magnet_url, info_hash):
+		with self.pack_files(debrid_provider, magnet_url, info_hash) as (debrid_files, debrid_info):
+			if not debrid_files: return kodi_utils.notification('Error')
+			list_items = [{'line1': '%.2f GB | %s' % (float(item['size'])/1073741824, clean_file_name(item['filename']).upper())} for item in debrid_files]
+			kwargs = {'items': json.dumps(list_items), 'heading': name, 'enumerate': 'true', 'narrow_window': 'true'}
+			chosen_result = kodi_utils.select_dialog(debrid_files, **kwargs)
+			if chosen_result is None: return
+			link = self.resolve_internal(debrid_info, chosen_result['link'], '')
 		self._kill_progress_dialog()
-		return FenLightPlayer().run(link, 'video')
+		if link: return FenLightPlayer().run(link, 'video')
 
 	def play_file(self, results, source={}):
 		self.playback_successful, self.cancel_all_playback = None, False
@@ -835,7 +844,10 @@ class Sources():
 	def resolve_internal(self, scrape_provider, item_id, url_dl, direct_debrid_link=False):
 		url = None
 		try:
-			if direct_debrid_link or scrape_provider == 'folders': url = url_dl
+			if scrape_provider == 'tb_cloud' and direct_debrid_link and not url_dl.startswith(('https://', 'http://')):
+				# Older cached Usenet results also store the two IDs under the direct-link flag.
+				url = self.debrid_importer(scrape_provider)().unrestrict_usenet(item_id)
+			elif direct_debrid_link or scrape_provider == 'folders': url = url_dl
 			elif scrape_provider == 'easynews':
 				from indexers.easynews import resolve_easynews
 				url = resolve_easynews({'url_dl': url_dl, 'play': 'false'})

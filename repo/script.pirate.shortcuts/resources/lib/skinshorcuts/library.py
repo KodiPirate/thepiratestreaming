@@ -1023,9 +1023,6 @@ class LibraryFunctions:
             self.create(["ActivateWindow(SystemSettings)", "13000", "10004", {
                 "icon": "SystemSettings.png"
             }]),
-            self.create(["ActivateWindow(SkinSettings)", "20077", "10004", {
-                "icon": "SkinSettings.png"
-            }]),
             self.create(["ActivateWindow(PlayerSettings)", "14200", "10004", {
                 "icon": "PlayerSettings.png"
             }]),
@@ -1037,6 +1034,10 @@ class LibraryFunctions:
             }]),
         ]
 
+        if xbmc.getSkinDir() != "skin.pirate":
+            listitems.insert(-2, self.create(["ActivateWindow(SkinSettings)", "20077", "10004", {
+                "icon": "SkinSettings.png"
+            }]))
         self.add_to_dictionary("settings", listitems)
 
     def pvrlibrary(self):

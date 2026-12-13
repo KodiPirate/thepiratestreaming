@@ -95,7 +95,7 @@ class PremiumizeAPI:
 			result = self.instant_transfer(magnet_url)
 			if not 'status' in result or result['status'] != 'success': return None
 			content = result.get('content')
-			valid_results = [i for i in content if any(i.get('path').lower().endswith(x) for x in extensions) and not i.get('link', '') == '']
+			valid_results = [i for i in content if i['path'].lower().endswith(tuple(extensions)) and (i.get('link') or '').startswith(('https://', 'http://'))]
 			if len(valid_results) == 0: return
 			if season:
 				extras_filter = extras()
@@ -111,7 +111,6 @@ class PremiumizeAPI:
 							break
 			else:
 				file_url = max(valid_results, key=lambda x: int(x.get('size'))).get('link', None)
-				if not any(file_url.lower().endswith(x) for x in extensions): file_url = None
 			if file_url:
 				if store_to_cloud: Thread(target=self.create_transfer, args=(magnet_url,)).start()
 				return self.add_headers_to_url(file_url)
