@@ -35,7 +35,7 @@ def search_trakt_lists(params):
 				listitem = make_listitem()
 				listitem.setLabel(display)
 				listitem.setArt({'icon': trakt_icon, 'poster': trakt_icon, 'thumb': trakt_icon, 'fanart': fanart, 'banner': fanart})
-				info_tag = listitem.getVideoInfoTag(True)
+				info_tag = listitem.getVideoInfoTag()
 				info_tag.setPlot(' ')
 				listitem.addContextMenuItems(cm)
 				yield (url, listitem, True)
@@ -47,8 +47,9 @@ def search_trakt_lists(params):
 		page = params.get('new_page', '1')
 		search_title = params.get('key_id') or params.get('query')
 		lists, pages = trakt_search_lists(search_title, page)
-		kodi_utils.add_items(handle, list(_builder()))
-		if pages > page:
+		items = list(_builder())
+		kodi_utils.add_items(handle, items)
+		if items and int(pages) > int(page):
 			new_page = str(int(page) + 1)
 			kodi_utils.add_dir(handle, {'mode': mode, 'key_id': search_title, 'new_page': new_page}, 'Next Page (%s) >>' % new_page,
 								'nextpage', kodi_utils.get_icon('nextpage_landscape'))
@@ -107,7 +108,7 @@ def get_trakt_lists(params):
 				listitem = make_listitem()
 				listitem.setLabel(display)
 				listitem.setArt({'icon': poster, 'poster': poster, 'thumb': poster, 'fanart': background, 'banner': background})
-				info_tag = listitem.getVideoInfoTag(True)
+				info_tag = listitem.getVideoInfoTag()
 				info_tag.setPlot(' ')
 				listitem.addContextMenuItems(cm)
 				yield (url, listitem, True)
@@ -173,7 +174,7 @@ def get_trakt_user_lists(params):
 				listitem.addContextMenuItems(cm)
 				listitem.setLabel(display)
 				listitem.setArt({'icon': trakt_icon, 'poster': trakt_icon, 'thumb': trakt_icon, 'fanart': fanart, 'banner': fanart})
-				info_tag = listitem.getVideoInfoTag(True)
+				info_tag = listitem.getVideoInfoTag()
 				info_tag.setPlot(' ')
 				yield (url, listitem, True)
 			except: pass
@@ -184,8 +185,9 @@ def get_trakt_user_lists(params):
 		page = params.get('new_page', '1')
 		new_page = str(int(page) + 1)
 		lists = trakt_get_lists(list_type, page)
-		kodi_utils.add_items(handle, list(_process()))
-		kodi_utils.add_dir(handle, {'mode': 'trakt.list.get_trakt_user_lists', 'list_type': list_type, 'new_page': new_page},
+		items = list(_process())
+		kodi_utils.add_items(handle, items)
+		if items: kodi_utils.add_dir(handle, {'mode': 'trakt.list.get_trakt_user_lists', 'list_type': list_type, 'new_page': new_page},
 				'Next Page (%s) >>' % new_page, 'nextpage', kodi_utils.get_icon('nextpage_landscape'))
 	except: pass
 	kodi_utils.set_content(handle, 'files')
@@ -210,7 +212,7 @@ def in_trakt_lists(params):
 				listitem.addContextMenuItems(cm)
 				listitem.setLabel(display)
 				listitem.setArt({'icon': trakt_icon, 'poster': trakt_icon, 'thumb': trakt_icon, 'fanart': fanart, 'banner': fanart})
-				info_tag = listitem.getVideoInfoTag(True)
+				info_tag = listitem.getVideoInfoTag()
 				info_tag.setPlot(' ')
 				yield (url, listitem, True)
 			except: pass
@@ -232,13 +234,18 @@ def build_trakt_list(params):
 		else: item_list_extend(function('episode.trakt_list', _list['list']))
 	def _paginate_list(data, page_no, paginate_start):
 		if use_result: total_pages = 1
+		elif kodi_utils.browse_pages():
+			from modules.browse_pages import local
+			movies = sum(i.get('type') == 'movie' for i in data)
+			kind = 'movies' if movies * 2 >= len(data) else 'tvshows'
+			data, total_pages = local(data, page_no, kind, is_external or params.get('widget_origin') == 'true')
 		elif paginate_enabled:
 			limit = page_limit(is_external)
 			data, total_pages = paginate_list(data, page_no, limit, paginate_start)
 			if is_external: paginate_start = limit
 		else: total_pages = 1
 		return data, total_pages, paginate_start
-	handle, is_external, list_name, content = int(sys.argv[1]), kodi_utils.external(), params.get('list_name'), 'movies'
+	handle, is_external, list_name, content = int(sys.argv[1]), kodi_utils.external(params), params.get('list_name'), 'movies'
 	hide_next_page = is_external and widget_hide_next_page()
 	try:
 		threads, item_list = [], []
@@ -274,13 +281,9 @@ def build_trakt_list(params):
 		new_params = {'mode': 'trakt.list.build_trakt_list', 'list_type': list_type, 'list_name': list_name, 'user': user, 'slug': slug, 'paginate_start': paginate_start,
 						'sort_by': sort_by, 'sort_how': sort_how}
 		kodi_utils.add_items(handle, [i[0] for i in item_list])
-		if total_pages > 2 and jump_to_enabled() and not is_external:
-				kodi_utils.add_dir(handle, {'mode': 'navigate_to_page_choice', 'current_page': page_no, 'total_pages': total_pages, 'url_params': json.dumps(new_params)},
-											'Jump To...', 'item_jump', kodi_utils.get_icon('item_jump_landscape'), isFolder=False)
-		if total_pages > page_no and not hide_next_page:
-			new_page = str(page_no + 1)
-			new_params['new_page'] = new_page
-			kodi_utils.add_dir(handle, new_params,  'Next Page (%s) >>' % new_page, 'nextpage', kodi_utils.get_icon('nextpage_landscape'))
+		if item_list and (total_pages > 1 or params.get('new_page')):
+			kodi_utils.media_pages(handle, dict(params, **new_params), page_no, total_pages,
+				total_pages > page_no, is_external, hide_next_page, content)
 	except: pass
 	kodi_utils.set_content(handle, content)
 	kodi_utils.set_category(handle, list_name)

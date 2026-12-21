@@ -36,6 +36,8 @@
     <include file="View_525_Bingie_Episodes.xml" />
 	<include file="View_527_Bingie_Seasons.xml" />
 	<include file="View_528_BingieMainSquare.xml" />
+    <expression name="PiratePagination">String.IsEqual(ListItem.Property(Pirate.Pagination),true) | [ListItem.IsFolder + String.StartsWith(ListItem.Label,Next Page)]</expression>
+    <include file="IncludesPirateBrowse.xml" />
     <include file="IncludesViews.xml" />
     <include file="IncludesMediaFlags.xml" />
     <include file="IncludesViewsLayoutPoster.xml" />

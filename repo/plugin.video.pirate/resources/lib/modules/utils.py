@@ -311,11 +311,10 @@ def sort_list(sort_key, sort_direction, list_data, ignore_articles):
 
 def paginate_list(item_list, page, limit=20, paginate_start=0):
 	if paginate_start:
-		item_list = item_list[paginate_start:]
-		pages = list(chunks(item_list, limit))
-		pages.insert(0, [])
+		pages = [item_list[:paginate_start]]
+		pages.extend(chunks(item_list[paginate_start:], limit))
 	else: pages = list(chunks(item_list, limit))
-	result = (pages[page - 1], len(pages))
+	result = (pages[page - 1] if 1 <= page <= len(pages) else [], len(pages))
 	return result
 
 def unzip(zip_location, destination_location, destination_check, show_busy=True):

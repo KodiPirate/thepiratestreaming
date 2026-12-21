@@ -12,7 +12,7 @@
 		<property name="widgetTarget" tag="property" attribute="name|widgetTarget" />
 		<property name="widgetTarget">videos</property>
         <property name="contentStyle">normal</property>
-		<property name="container">fixedlist</property>
+		<property name="container">list</property>
 		<property name="position">horizontal</property>
 		<property name="width">100%</property>
 		<property name="height">341</property>
@@ -74,7 +74,7 @@
                 <param name="submenuid" value="$SKINSHORTCUTS[submenuid]" />
                 <param name="widgetTags" value="$SKINSHORTCUTS[widgetTags]" />
                 <param name="widgetTarget" value="$SKINSHORTCUTS[widgetTarget]" />
-                <param name="widgetPath" value="$SKINSHORTCUTS[widgetPath]" />
+                <param name="widgetPath" value="$SKINSHORTCUTS[widgetPath]$SKINSHORTCUTS[pirateWidgetQuery]" />
                 <param name="widgetStyle" value="widget_layout_$SKINSHORTCUTS[widgetStyle]" />
                 <param name="widgetSortBy" value="$SKINSHORTCUTS[widgetSortBy]" />
                 <param name="widgetSortOrder" value="$SKINSHORTCUTS[widgetSortOrder]" />
@@ -333,7 +333,7 @@
 		<property name="widgetTarget" tag="property" attribute="name|widgetTarget" />
 		<property name="widgetTarget">videos</property>
         <property name="contentStyle">normal</property>
-		<property name="container">fixedlist</property>
+		<property name="container">list</property>
 		<property name="position">horizontal</property>
 		<property name="width">100%</property>
 		<property name="height">341</property>
@@ -385,7 +385,7 @@
                 <param name="submenuid" value="$SKINSHORTCUTS[submenuid]" />
                 <param name="widgetTags" value="$SKINSHORTCUTS[widgetTags]" />
                 <param name="widgetTarget" value="$SKINSHORTCUTS[widgetTarget]" />
-                <param name="widgetPath" value="$SKINSHORTCUTS[widgetPath]" />
+                <param name="widgetPath" value="$SKINSHORTCUTS[widgetPath]$SKINSHORTCUTS[pirateWidgetQuery]" />
                 <param name="widgetStyle" value="widget_layout_$SKINSHORTCUTS[widgetStyle]" />
                 <param name="widgetSortBy" value="$SKINSHORTCUTS[widgetSortBy]" />
                 <param name="widgetSortOrder" value="$SKINSHORTCUTS[widgetSortOrder]" />
@@ -408,7 +408,7 @@
 		<property name="widgetTarget" tag="property" attribute="name|widgetTarget" />
 		<property name="widgetTarget">videos</property>
         <property name="contentStyle">normal</property>
-		<property name="container">fixedlist</property>
+		<property name="container">list</property>
 		<property name="position">horizontal</property>
 		<property name="width">100%</property>
 		<property name="height">341</property>
@@ -459,7 +459,7 @@
                 <param name="submenuid" value="$SKINSHORTCUTS[submenuid]" />
                 <param name="widgetTags" value="$SKINSHORTCUTS[widgetTags]" />
                 <param name="widgetTarget" value="$SKINSHORTCUTS[widgetTarget]" />
-                <param name="widgetPath" value="$SKINSHORTCUTS[widgetPath]" />
+                <param name="widgetPath" value="$SKINSHORTCUTS[widgetPath]$SKINSHORTCUTS[pirateWidgetQuery]" />
                 <param name="widgetStyle" value="widget_layout_$SKINSHORTCUTS[widgetStyle]" />
                 <param name="widgetSortBy" value="$SKINSHORTCUTS[widgetSortBy]" />
                 <param name="widgetSortOrder" value="$SKINSHORTCUTS[widgetSortOrder]" />
@@ -532,7 +532,7 @@
                 <param name="submenuid" value="$SKINSHORTCUTS[submenuid]" />
                 <param name="widgetTags" value="$SKINSHORTCUTS[widgetTags]" />
                 <param name="widgetTarget" value="$SKINSHORTCUTS[widgetTarget]" />
-                <param name="widgetPath" value="$SKINSHORTCUTS[widgetPath]" />
+                <param name="widgetPath" value="$SKINSHORTCUTS[widgetPath]$SKINSHORTCUTS[pirateWidgetQuery]" />
                 <param name="widgetStyle" value="widget_layout_$SKINSHORTCUTS[widgetStyle]" />
                 <param name="widgetSortBy" value="$SKINSHORTCUTS[widgetSortBy]" />
                 <param name="widgetSortOrder" value="$SKINSHORTCUTS[widgetSortOrder]" />
@@ -605,7 +605,7 @@
                 <param name="submenuid" value="$SKINSHORTCUTS[submenuid]" />
                 <param name="widgetTags" value="$SKINSHORTCUTS[widgetTags]" />
                 <param name="widgetTarget" value="$SKINSHORTCUTS[widgetTarget]" />
-                <param name="widgetPath" value="$SKINSHORTCUTS[widgetPath]" />
+                <param name="widgetPath" value="$SKINSHORTCUTS[widgetPath]$SKINSHORTCUTS[pirateWidgetQuery]" />
                 <param name="widgetStyle" value="widget_layout_$SKINSHORTCUTS[widgetStyle]" />
                 <param name="widgetSortBy" value="$SKINSHORTCUTS[widgetSortBy]" />
                 <param name="widgetSortOrder" value="$SKINSHORTCUTS[widgetSortOrder]" />
@@ -678,7 +678,7 @@
                 <param name="submenuid" value="$SKINSHORTCUTS[submenuid]" />
                 <param name="widgetTags" value="$SKINSHORTCUTS[widgetTags]" />
                 <param name="widgetTarget" value="$SKINSHORTCUTS[widgetTarget]" />
-                <param name="widgetPath" value="$SKINSHORTCUTS[widgetPath]" />
+                <param name="widgetPath" value="$SKINSHORTCUTS[widgetPath]$SKINSHORTCUTS[pirateWidgetQuery]" />
                 <param name="widgetStyle" value="widget_layout_$SKINSHORTCUTS[widgetStyle]" />
                 <param name="widgetSortBy" value="$SKINSHORTCUTS[widgetSortBy]" />
                 <param name="widgetSortOrder" value="$SKINSHORTCUTS[widgetSortOrder]" />
@@ -751,7 +751,7 @@
                 <param name="submenuid" value="$SKINSHORTCUTS[submenuid]" />
                 <param name="widgetTags" value="$SKINSHORTCUTS[widgetTags]" />
                 <param name="widgetTarget" value="$SKINSHORTCUTS[widgetTarget]" />
-                <param name="widgetPath" value="$SKINSHORTCUTS[widgetPath]" />
+                <param name="widgetPath" value="$SKINSHORTCUTS[widgetPath]$SKINSHORTCUTS[pirateWidgetQuery]" />
                 <param name="widgetStyle" value="widget_layout_$SKINSHORTCUTS[widgetStyle]" />
                 <param name="widgetSortBy" value="$SKINSHORTCUTS[widgetSortBy]" />
                 <param name="widgetSortOrder" value="$SKINSHORTCUTS[widgetSortOrder]" />

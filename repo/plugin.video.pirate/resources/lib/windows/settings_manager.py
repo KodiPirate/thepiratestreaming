@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 from pathlib import Path
+from threading import Thread
 from xml.etree import ElementTree
 
 import xbmc
@@ -11,7 +12,7 @@ from windows.base_window import BaseDialog
 
 class SettingsActions:
     def connected(self, row):
-        return all(get_setting('fenlight.' + key) not in ('', 'empty_setting')
+        return all(get_setting('fenlight.' + key) not in (None, '', 'empty_setting')
                    for key in row.get('account').split(','))
 
     @staticmethod
@@ -33,17 +34,26 @@ class SettingsActions:
             return 'Not installed'
         return row.get('text', 'Open')
 
-    def activate(self, row):
+    def activate(self, row, *, account_tools=False):
         if row.get('account'):
             connected = self.connected(row)
             state = 'connected' if connected else 'disconnected'
-            actions = [a for a in row if a.get('when', state) == state and self.visible(a)]
+            actions = [a for a in row if (account_tools or a.tag == 'action')
+                       and a.get('when', state) == state and self.visible(a)]
             labels = [(('Disable account' if self.display_value(a) == 'On' else 'Enable account')
                        if a.get('toggle') else a.get('label')) for a in actions]
             choice = xbmcgui.Dialog().select(row.get('label'), labels)
             if choice < 0:
                 return
             row = actions[choice]
+            if row.tag == 'folder':
+                from modules.kodi_utils import build_url
+                params = {'mode': row.get('mode')}
+                if row.get('action'):
+                    params['action'] = row.get('action')
+                self.folder = build_url(params)
+                self.close()
+                return
         if row.get('mode'):
             from modules.router import dispatch
             params = {'mode': row.get('mode')}
@@ -70,14 +80,38 @@ class SettingsManager(SettingsActions, BaseDialog):
         self.categories = list(ElementTree.parse(self.addon_root / 'resources/settings_catalog.xml').getroot())
         self.category = 0
         self.rows = []
+        self.folder = None
+        self.account_items = {}
+        self.provider = kwargs.get("provider")
 
     def run(self):
         self.doModal()
         self.clearProperties()
+        if self.folder:
+            xbmc.executebuiltin('ActivateWindow(Videos,"%s",return)' % self.folder)
+
+    @staticmethod
+    def load_subscription(provider, item):
+        from windows.subscriptions import subscription
+        try:
+            description = subscription(provider)
+        except Exception:
+            description = 'Subscription details unavailable'
+        item.setProperty('description', description)
+
+    def account_item(self, row):
+        provider = row.get('provider')
+        if provider not in self.account_items:
+            item = xbmcgui.ListItem(label=row.get('label'), label2='Connected')
+            item.setProperty('description', 'Checking subscription…')
+            self.account_items[provider] = item
+            Thread(target=self.load_subscription, args=(provider, item)).start()
+        return self.account_items[provider]
 
     def onInit(self):
-        self.render()
-        self.setFocusId(self.FIRST_CATEGORY)
+        selected = next((row for row in self.categories[0] if self.provider and row.get('provider') == self.provider), None)
+        self.render(selected=selected)
+        self.setFocusId(self.ROWS if selected is not None else self.FIRST_CATEGORY)
 
     def render(self, position=0, selected=None):
         control = self.getControl(self.ROWS)
@@ -86,6 +120,9 @@ class SettingsManager(SettingsActions, BaseDialog):
         self.rows = [row for row in section if self.visible(row)]
         items = []
         for row in self.rows:
+            if row.get('provider') and self.connected(row):
+                items.append(self.account_item(row))
+                continue
             item = xbmcgui.ListItem(label=row.get('label'), label2=self.display_value(row))
             item.setProperty('description', row.get('description', ''))
             item.setProperty('toggle', row.get('toggle', 'false'))
@@ -120,7 +157,11 @@ class SettingsManager(SettingsActions, BaseDialog):
                     self.close()
                     xbmc.executebuiltin(row.get('builtin'))
                     return
-                self.activate(row)
+                self.activate(row, account_tools=True)
+                if self.folder:
+                    return
+                if row.get('provider'):
+                    self.account_items.pop(row.get('provider'), None)
                 self.render(position, selected=row)
 
 

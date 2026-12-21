@@ -802,7 +802,7 @@ def _pending_channel_item(channel, start_time, day_offset, progress_state, prepa
 	item = kodi_utils.make_listitem()
 	properties = {}
 	status = 'Listings pending' if preparing else 'Listings unavailable'
-	item.getVideoInfoTag(True).setPlot(channel.get('description','') + ' Select to browse this channel. Sources are checked when you play a program. Use Retry channel catalog to retry missing listings.')
+	item.getVideoInfoTag().setPlot(channel.get('description','') + ' Select to browse this channel. Sources are checked when you play a program. Use Retry channel catalog to retry missing listings.')
 	item.setLabel(channel['name'])
 	item.setLabel2(channel['number'])
 	logo = _channel_logo(channel)
@@ -884,7 +884,7 @@ def _channel_item(channel, start_time, fanart, progress_state, prevalidated=None
 		'banner': icon,
 	})
 	current_program = programs[0]
-	info = item.getVideoInfoTag(True)
+	info = item.getVideoInfoTag()
 	info.setTitle(_listing_title(current_program))
 	info.setPlot(current_program['plot'])
 	info.setMediaType(current_program['media_type'])
@@ -1311,7 +1311,7 @@ def channel(params):
 		item.setLabel(title)
 		art = _channel_logo(channel) if channel_id == 'food_network' else kodi_utils.get_icon(icon)
 		item.setArt({'icon': art, 'thumb': art, 'fanart': kodi_utils.get_addon_fanart()})
-		info = item.getVideoInfoTag(True)
+		info = item.getVideoInfoTag()
 		info.setTitle(title)
 		info.setPlot('Browse %s from The Pirate catalog.' % title)
 		info.setMediaType('video')
@@ -1611,7 +1611,7 @@ def channel_programs(params):
 		item = kodi_utils.make_listitem()
 		item.setLabel(program['title'])
 		item.setArt({'icon': program['thumb'], 'thumb': program['thumb'], 'poster': program['thumb'], 'fanart': program['fanart']})
-		info = item.getVideoInfoTag(True)
+		info = item.getVideoInfoTag()
 		info.setTitle(program['title'])
 		info.setPlot(program['plot'])
 		info.setMediaType(program['media_type'])
@@ -1642,7 +1642,7 @@ def kodi_favorites(params):
 		item = kodi_utils.make_listitem()
 		item.setLabel(title)
 		item.setArt({'icon': favourite.get('thumbnail') or kodi_utils.get_icon('favorites'), 'thumb': favourite.get('thumbnail') or kodi_utils.get_icon('favorites')})
-		info = item.getVideoInfoTag(True)
+		info = item.getVideoInfoTag()
 		info.setTitle(title)
 		info.setPlot('Open this item from your Kodi Favorites.')
 		info.setMediaType('video')

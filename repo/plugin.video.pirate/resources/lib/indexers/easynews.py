@@ -52,7 +52,7 @@ def easynews_file_browser(files, handle):
 				listitem.addContextMenuItems(cm)
 				thumbnail = item_get('thumbnail', icon)
 				listitem.setArt({'icon': thumbnail, 'poster': thumbnail, 'thumb': thumbnail, 'fanart': fanart, 'banner': icon})
-				info_tag = listitem.getVideoInfoTag(True)
+				info_tag = listitem.getVideoInfoTag()
 				info_tag.setPlot(' ')
 				yield (url, listitem, False)
 			except: pass

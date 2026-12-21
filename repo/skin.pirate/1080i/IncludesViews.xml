@@ -3,7 +3,7 @@
 <includes>
 
     <include name="allViewIds">
-        <views>10,50,51,52,501,502,503,53,54,55,56,57,58,507,509,510,511,512,513,514,523,524,525,526,527,528</views>
+        <views>10,50,51,52,501,502,503,53,54,55,56,57,58,507,509,510,511,512,513,514,523,524,525,526,527,528,529</views>
         <menucontrol>9000</menucontrol>
     </include>
 
@@ -27,6 +27,9 @@
         <control type="group" id="5000">
             <visible>!Window.IsActive(virtualkeyboard)</visible>
             <include>animation_window_open_close</include>  
+            <include condition="Window.IsActive(Videos)">PirateBrowse</include>
+            <control type="group">
+                <visible>String.IsEmpty(Container.Property(Pirate.Page))</visible>
             <include condition="!Skin.HasSetting(BingieToolbox.View.Disabled.10) + [Window.IsActive(MyPVRChannels.xml) | Window.IsActive(MyPVRRecordings.xml) | Window.IsActive(MyPVRSearch.xml) | Window.IsActive(MyPVRTimers.xml)]">View_10_SimplePVR</include>			
             <include condition="!Skin.HasSetting(BingieToolbox.View.Disabled.50) + ![Window.IsActive(MyPVRChannels.xml) | Window.IsActive(MyPVRRecordings.xml) | Window.IsActive(MyPVRSearch.xml) | Window.IsActive(MyPVRTimers.xml)]">View_50_List</include>
             <include condition="!Skin.HasSetting(BingieToolbox.View.Disabled.51)">View_51_ListDetails</include>      
@@ -53,10 +56,12 @@
             <include condition="!Skin.HasSetting(BingieToolbox.View.Disabled.526)">View_526_Bingie_Main_Poster</include>
 			<include condition="!Skin.HasSetting(BingieToolbox.View.Disabled.527)">View_527_Seasons</include>
 			<include condition="!Skin.HasSetting(BingieToolbox.View.Disabled.528)">View_528_Bingie_Main_Square</include>
+            </control>
         </control>
         
         <!-- footer bar -->
         <control type="group">
+            <visible>String.IsEmpty(Container.Property(Pirate.Page))</visible>
             <visible>Control.IsVisible(52) | Control.IsVisible(507) | Control.IsVisible(513) | Control.IsVisible(514) | Control.IsVisible(53) | Control.IsVisible(57) | 
 			Control.IsVisible(54) | Control.IsVisible(55) | Control.IsVisible(56) | Control.IsVisible(501) |
 			Control.IsVisible(502) | Control.IsVisible(509) | Control.IsVisible(510) | Control.IsVisible(511) | 
@@ -67,6 +72,7 @@
 		
 		<!-- footer bar -->
         <control type="group">
+            <visible>String.IsEmpty(Container.Property(Pirate.Page))</visible>
 			<visible>!Window.IsActive(DialogVideoInfo.xml)</visible>
 			<include>Animation_Right_Home</include>
             <include condition="!Skin.HasSetting(DisableFooterBarOnViews)">Footer2</include>
@@ -74,6 +80,7 @@
             
         <!-- clearlogo -->
         <control type="group">
+            <visible>String.IsEmpty(Container.Property(Pirate.Page))</visible>
             <visible>![Control.IsVisible(10) | Control.IsVisible(58) | Control.IsVisible(523) | Control.IsVisible(526) | Control.IsVisible(525) | Control.IsVisible(527) | Control.IsVisible(528)]</visible>
             <include condition="Skin.String(ClearLogoLocation)">ClearLogo</include>
         </control>          
@@ -1635,6 +1642,7 @@
     </include>
 
     <include name="View_Forced">
+        <visible>String.IsEmpty(Container.Property(Pirate.Page))</visible>
         <visible>
             [Container.Content(games) + [String.IsEqual(Skin.String(Skin.ForcedView.games),$PARAM[viewtype]) | String.IsEmpty(Skin.String(Skin.ForcedView.games))]] |
             [Container.Content(movies) + [String.IsEqual(Skin.String(Skin.ForcedView.movies),$PARAM[viewtype]) | String.IsEmpty(Skin.String(Skin.ForcedView.movies))]] |

@@ -50,7 +50,7 @@ def get_tmdb_lists(params):
 				listitem = kodi_utils.make_listitem()
 				listitem.setLabel(display)
 				listitem.setArt({'icon': poster, 'poster': poster, 'thumb': poster, 'fanart': fanart, 'banner': fanart})
-				info_tag = listitem.getVideoInfoTag(True)
+				info_tag = listitem.getVideoInfoTag()
 				info_tag.setPlot(' ')
 				listitem.addContextMenuItems(cm)
 				yield (url, listitem, True)
@@ -61,7 +61,7 @@ def get_tmdb_lists(params):
 		listitem = kodi_utils.make_listitem()
 		listitem.setLabel('[I]Make New TMDb List...[/I]')
 		listitem.setArt({'icon': new_icon, 'poster': new_icon, 'thumb': new_icon, 'fanart': background, 'banner': background})
-		info_tag = listitem.getVideoInfoTag(True)
+		info_tag = listitem.getVideoInfoTag()
 		info_tag.setPlot(' ')
 		yield (url, listitem, False)
 	handle, icon, background = int(sys.argv[1]), kodi_utils.get_icon('tmdb'), kodi_utils.get_addon_fanart()
@@ -102,13 +102,18 @@ def build_tmdb_list(params):
 		item_list_extend(function(_list).worker())
 	def _paginate_list(data, page_no, paginate_start):
 		if use_result: total_pages = 1
+		elif kodi_utils.browse_pages():
+			from modules.browse_pages import local
+			movies = sum(i.get('media_type') == 'movie' for i in data)
+			kind = 'movies' if movies * 2 >= len(data) else 'tvshows'
+			data, total_pages = local(data, page_no, kind, is_external or params.get('widget_origin') == 'true')
 		elif paginate_enabled:
 			limit = page_limit(is_external)
 			data, total_pages = paginate_list(data, page_no, limit, paginate_start)
 			if is_external: paginate_start = limit
 		else: total_pages = 1
 		return data, total_pages, paginate_start
-	handle, is_external, content = int(sys.argv[1]), kodi_utils.external(), 'movies'
+	handle, is_external, content = int(sys.argv[1]), kodi_utils.external(params), 'movies'
 	hide_next_page = is_external and widget_hide_next_page()
 	try:
 		threads, item_list = [], []
@@ -137,13 +142,9 @@ def build_tmdb_list(params):
 		item_list.sort(key=lambda k: k[1])
 		if use_result: return content, [i[0] for i in item_list]
 		kodi_utils.add_items(handle, [i[0] for i in item_list])
-		if total_pages > 2 and jump_to_enabled() and not is_external:
-				kodi_utils.add_dir(handle, {'mode': 'navigate_to_page_choice', 'current_page': page_no, 'total_pages': total_pages, 'url_params': json.dumps(new_params)},
-											'Jump To...', 'item_jump', kodi_utils.get_icon('item_jump_landscape'), isFolder=False)
-		if total_pages > page_no and not hide_next_page:
-			new_page = str(page_no + 1)
-			new_params['new_page'] = new_page
-			kodi_utils.add_dir(handle, new_params, 'Next Page (%s) >>' % new_page, 'nextpage', kodi_utils.get_icon('nextpage_landscape'))
+		if item_list and (total_pages > 1 or params.get('new_page')):
+			kodi_utils.media_pages(handle, dict(params, **new_params), page_no, total_pages,
+				total_pages > page_no, is_external, hide_next_page, content)
 	except: pass
 	kodi_utils.set_content(handle, content)
 	kodi_utils.set_category(handle, list_name)

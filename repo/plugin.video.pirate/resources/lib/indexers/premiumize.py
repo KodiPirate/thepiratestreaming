@@ -40,8 +40,9 @@ def pm_cloud(folder_id=None, folder_name=None):
 				url = kodi_utils.build_url(url_params)
 				listitem.setLabel(display)
 				listitem.addContextMenuItems(cm)
-				listitem.setArt({'icon': icon, 'poster': icon, 'thumb': icon, 'fanart': fanart, 'banner': icon})
-				info_tag = listitem.getVideoInfoTag(True)
+				art = 'DefaultFolder.png' if is_folder else 'DefaultVideo.png'
+				listitem.setArt({'icon': art, 'thumb': art, 'fanart': fanart})
+				info_tag = listitem.getVideoInfoTag()
 				info_tag.setPlot(' ')
 				yield (url, listitem, is_folder)
 			except: pass
@@ -87,8 +88,9 @@ def pm_transfers():
 				listitem = kodi_utils.make_listitem()
 				listitem.setLabel(display)
 				listitem.addContextMenuItems(cm)
-				listitem.setArt({'icon': icon, 'poster': icon, 'thumb': icon, 'fanart': fanart, 'banner': icon})
-				info_tag = listitem.getVideoInfoTag(True)
+				art = 'DefaultFolder.png' if is_folder else 'DefaultVideo.png'
+				listitem.setArt({'icon': art, 'thumb': art, 'fanart': fanart})
+				info_tag = listitem.getVideoInfoTag()
 				info_tag.setPlot(' ')
 				yield (url, listitem, is_folder)
 			except: pass

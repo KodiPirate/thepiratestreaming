@@ -56,6 +56,9 @@ def show_wizard(startup=False):
                     return
                 if xbmc.getCondVisibility('Skin.HasSetting(BingieFirstStartupDone) | Skin.HasSetting(BingieSecondStartupDone)'):
                     return
+                # The first menu build reloads the skin and would take focus from setup.
+                if home.getProperty('skinshortcuts-isrunning') == 'True':
+                    continue
                 if xbmcgui.getCurrentWindowId() in (10000, 11101) and not xbmc.getCondVisibility('System.HasActiveModalDialog'):
                     break
             else:

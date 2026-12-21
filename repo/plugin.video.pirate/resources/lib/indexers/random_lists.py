@@ -342,7 +342,7 @@ class RandomLists():
 
 	def make_directory(self, next_page_params={}):
 		kodi_utils.add_items(self.handle, self.list_items)
-		if next_page_params:
+		if self.list_items and next_page_params:
 			kodi_utils.add_dir(self.handle, next_page_params, 'Browse Into %s >>' \
 					% (next_page_params.get('category_name', None) or next_page_params.get('name', None) or self.content_type), 'nextpage', kodi_utils.get_icon('nextpage_landscape'))
 		kodi_utils.set_content(self.handle, self.content_type)

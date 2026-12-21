@@ -19,7 +19,8 @@ def tb_cloud():
 				listitem = kodi_utils.make_listitem()
 				listitem.setLabel(display)
 				listitem.addContextMenuItems(cm)
-				listitem.setArt({'icon': icon, 'poster': icon, 'thumb': icon, 'fanart': fanart, 'banner': icon})
+				art = 'DefaultFolder.png'
+				listitem.setArt({'icon': art, 'thumb': art, 'fanart': fanart})
 				yield (url, listitem, True)
 			except: pass
 	icon, fanart = kodi_utils.get_icon('torbox'), kodi_utils.get_addon_fanart()
@@ -51,7 +52,8 @@ def browse_tb_cloud(folder_id, media_type):
 				listitem = kodi_utils.make_listitem()
 				listitem.setLabel(display)
 				listitem.addContextMenuItems(cm)
-				listitem.setArt({'icon': icon, 'poster': icon, 'thumb': icon, 'fanart': fanart, 'banner': icon})
+				art = 'DefaultVideo.png'
+				listitem.setArt({'icon': art, 'thumb': art, 'fanart': fanart})
 				listitem.setInfo('video', {})
 				yield (url, listitem, False)
 			except: pass

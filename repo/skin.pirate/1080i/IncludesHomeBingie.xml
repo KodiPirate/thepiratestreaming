@@ -76,49 +76,8 @@
             <control type="group">
                 <width>1920</width>
                 <height>525</height>
-                <!-- One non-interactive frame surrounds the complete widget details area. -->
-                <control type="image">
-                    <visible>!$EXP[IsCurrentWidgetSpotlight]</visible>
-                    <left>386</left><top>0</top><width>1530</width><height>558</height>
-                    <texture colordiffuse="PirateNavy">colors/color_white.png</texture>
-                </control>
-                <control type="group">
-                    <visible>!$EXP[IsCurrentWidgetSpotlight]</visible>
-                    <left>396</left><top>14</top><width>694</width><height>534</height>
-                    <control type="image"><left>0</left><top>0</top><width>694</width><height>534</height><texture>pirate-depth/spotlight-well.png</texture></control>
-                    <include content="PirateRecessedPanel"><param name="width" value="694" /><param name="height" value="534" /></include>
-                </control>
-                <include content="Preview_Window">
-                    <param name="id" value="90002" />
-                    <param name="visibility" value="!$EXP[IsCurrentWidgetSpotlight]" />
-                    <param name="top" value="14" />
-                    <param name="right" value="14" />
-                    <param name="width" value="810" />
-                    <param name="height" value="534" />
-                    <param name="overlaywidth" value="810" />
-                    <param name="overlayheight" value="534" />
-                    <param name="isFullscreen" value="true" />
-                </include>
-                <include content="BingieSpotlightCornerImage">
-                    <param name="visibility" value="!$EXP[IsCurrentWidgetSpotlight] + !Player.HasVideo" />
-                    <param name="image" value="$INFO[Control.GetLabel(99004)]" />
-                    <param name="top" value="14" />
-                    <param name="right" value="14" />
-                    <param name="width" value="810" />
-                    <param name="height" value="534" />
-                    <param name="diffuse" value="colors/color_white.png" />
-                    <param name="aspect" value="scale" />
-                    <param name="align" value="center" />
-                </include>
-                <control type="group">
-                    <visible>!$EXP[IsCurrentWidgetSpotlight]</visible>
-                    <left>386</left><top>0</top><width>1530</width><height>558</height>
-                    <control type="image"><left>0</left><top>0</top><width>1530</width><height>14</height><texture colordiffuse="ff29435c">colors/color_white.png</texture></control>
-                    <control type="image"><left>0</left><top>548</top><width>1530</width><height>10</height><texture colordiffuse="ff29435c">colors/color_white.png</texture></control>
-                    <control type="image"><left>0</left><top>14</top><width>10</width><height>534</height><texture colordiffuse="ff29435c">colors/color_white.png</texture></control>
-                    <control type="image"><left>1520</left><top>14</top><width>10</width><height>534</height><texture colordiffuse="ff29435c">colors/color_white.png</texture></control>
-                    <control type="image"><left>704</left><top>14</top><width>6</width><height>534</height><texture colordiffuse="ff29435c">colors/color_white.png</texture></control>
-                </control>
+                <include>PirateSpotlightPanels</include>
+                <include>PiratePagePreview</include>
 
                 <!-- Spotlight Display -->
                 <include content="SpotlightLoadingSpinner">
@@ -497,38 +456,10 @@
 
                 <!-- Compact media spotlight: title, ratings, and episode/season only. -->
                 <control type="group">
-                    <visible>!$EXP[IsCurrentWidgetSpotlight] + !$EXP[IsMusicDBType] + !$EXP[IsCategoryDBType]</visible>
+                    <visible>!$EXP[IsCurrentWidgetSpotlight] + !$EXP[IsMusicDBType] + !$EXP[IsCategoryDBType] + !$EXP[PiratePagination]</visible>
                     <animation effect="fade" start="0" end="100" time="250" reversible="false">Visible</animation>
                     <include>WidgetsDisplaySpotlightTransition</include>
-                    <left>432</left><top>35</top><width>622</width><height>490</height>
-                    <control type="group">
-                        <width>622</width><height>340</height>
-                        <include content="Bingie_Headline_Item">
-                            <param name="id" value="9100" />
-                            <param name="image" value="$VAR[BingieInfoClearlogo]" />
-                            <param name="text" value="$VAR[BingieInfoLabel]" />
-                            <param name="panel_width" value="622" />
-                            <param name="panel_height" value="340" />
-                            <param name="panel_align" value="center" />
-                            <param name="title_width" value="622" />
-                            <param name="title_top" value="0" />
-                            <param name="title_height" value="340" />
-                        </include>
-                    </control>
-                    <control type="group">
-                        <top>350</top><width>622</width><height>60</height>
-                        <animation effect="slide" end="0,60" time="0" condition="String.IsEmpty(Control.GetLabel(91007))">Conditional</animation>
-                        <include>PiratePanelDetailsRow</include>
-                    </control>
-                    <control type="label" id="91007">
-                        <visible>!String.IsEmpty(Control.GetLabel(91007))</visible>
-                        <top>430</top><width>622</width><height>55</height>
-                        <align>center</align><aligny>center</aligny>
-                        <font>bold29</font>
-                        <textcolor>$INFO[Skin.String(BingieSubLabelTextColor)]</textcolor>
-                        <label>$VAR[BingieEpisodeInfoHeader]</label>
-                        <scroll>false</scroll>
-                    </control>
+                    <include>PirateSpotlightTitle</include>
                 </control>
 
                 <!-- Widgets Display -->
@@ -824,7 +755,8 @@
 				<control type="group">
 						<visible>!Window.IsActive(DialogVideoInfo.xml)</visible>
 						<include>Animation_Right_Home</include>
-						<include>Bingie_Footer</include>
+						<visible>!$EXP[PiratePagination]</visible>
+                        <include>Bingie_Footer</include>
                         <animation effect="slide" end="0,-50" time="0" condition="!$EXP[IsCurrentWidgetSpotlight]">Conditional</animation>
 						<animation effect="fade" start="100" end="0" time="300" condition="[$EXP[IsCurrentWidgetSpotlight] + Skin.HasSetting(EnableFooterBarOnSpotlight)] | [!$EXP[IsCurrentWidgetSpotlight] + Skin.HasSetting(EnableFooterBarOnWidgets)] | [Skin.HasSetting(HideMediaFlagsTrailer) + $EXP[IsPlayingUnrecognizedContent]] | $EXP[IsCategoryDBType]">Conditional</animation>
 				</control>
@@ -868,43 +800,14 @@
          			
 			<!-- Fixed Focus Frame -->
 			<control type="group">
-				<include condition="Skin.HasSetting(EnableFixedFrameWidgets) + [Window.IsActive(Home) | $EXP[IsBingieHubsActive2]]">Bingie_Screens_Fixed_Focus_Frame</include>
+				<include condition="Skin.HasSetting(EnableFixedFrameWidgets) + ![Window.IsActive(Home) | Window.IsActive(1110) | Window.IsActive(1111)] + $EXP[IsBingieHubsActive2]">Bingie_Screens_Fixed_Focus_Frame</include>
 			</control>
 				<!-- gradient overlays on widgets -->
                 <include>Bingie_Left_Gradient</include>
 			</control>
 	
 			<!-- Midnight navy rail with restrained blue edge stripes. -->
-            <control type="group">
-                <visible>!Player.HasVideo</visible>
-                <control type="image">
-                    <left>0</left><top>0</top><width>366</width><height>100%</height>
-                    <texture colordiffuse="ff010308">colors/color_white.png</texture>
-                </control>
-                <control type="image"><left>12</left><top>190</top><width>342</width><height>700</height>
-                    <texture>pirate-depth/sidebar-well.png</texture>
-                </control>
-                <control type="image">
-                    <left>366</left><top>0</top><width>7</width><height>100%</height>
-                    <texture colordiffuse="PirateSoftEdge">colors/color_white.png</texture>
-                </control>
-                <control type="image">
-                    <left>373</left><top>0</top><width>8</width><height>100%</height>
-                    <texture colordiffuse="PirateEdge">colors/color_white.png</texture>
-                </control>
-                <control type="image">
-                    <left>381</left><top>0</top><width>5</width><height>100%</height>
-                    <texture colordiffuse="PirateSoftEdge">colors/color_white.png</texture>
-                </control>
-            </control>
-
-            <!-- The Pirate Streaming wordmark -->
-			<control type="group">
-				<visible>!Skin.HasSetting(DisableBingieLogo) + !Window.IsActive(1114) + !Window.IsActive(1120)</visible>
-				<description>The Pirate Streaming brand wordmark</description>
-				<left>30</left><top>22</top><width>300</width><height>128</height>
-				<control type="image"><width>300</width><height>128</height><aspectratio>keep</aspectratio><texture>branding/thepirate-logo.png</texture></control>
-			</control>
+            <include>PirateSidebarSurface</include>
 			<control type="grouplist">
 				<visible>!Skin.HasSetting(DisableBingieLogo) + [Window.IsActive(1120) | Window.IsActive(1114)]</visible>
 				<orientation>horizontal</orientation>
@@ -1001,4 +904,155 @@
 
 		
 		
+    <include name="PirateSpotlightPanels">
+        <param name="artwork" default="$INFO[Control.GetLabel(99004)]" />
+        <definition>
+                <!-- One non-interactive frame surrounds the complete widget details area. -->
+                <control type="image">
+                    <visible>!$EXP[IsCurrentWidgetSpotlight]</visible>
+                    <left>386</left><top>0</top><width>1530</width><height>558</height>
+                    <texture colordiffuse="PirateNavy">colors/color_white.png</texture>
+                </control>
+                <control type="group">
+                    <visible>!$EXP[IsCurrentWidgetSpotlight]</visible>
+                    <left>396</left><top>14</top><width>694</width><height>534</height>
+                    <control type="image"><left>0</left><top>0</top><width>694</width><height>534</height><texture>pirate-depth/spotlight-well.png</texture></control>
+                    <include content="PirateRecessedPanel"><param name="width" value="694" /><param name="height" value="534" /></include>
+                </control>
+                <include content="Preview_Window">
+                    <param name="id" value="90002" />
+                    <param name="visibility" value="!$EXP[IsCurrentWidgetSpotlight]" />
+                    <param name="top" value="14" />
+                    <param name="right" value="14" />
+                    <param name="width" value="810" />
+                    <param name="height" value="534" />
+                    <param name="overlaywidth" value="810" />
+                    <param name="overlayheight" value="534" />
+                    <param name="isFullscreen" value="true" />
+                </include>
+                <include content="BingieSpotlightCornerImage">
+                    <param name="visibility" value="!$EXP[IsCurrentWidgetSpotlight] + !Player.HasVideo + !$EXP[PiratePagination]" />
+                    <param name="image" value="$PARAM[artwork]" />
+                    <param name="top" value="14" />
+                    <param name="right" value="14" />
+                    <param name="width" value="810" />
+                    <param name="height" value="534" />
+                    <param name="diffuse" value="colors/color_white.png" />
+                    <param name="aspect" value="scale" />
+                    <param name="align" value="center" />
+                </include>
+                <control type="group">
+                    <visible>!$EXP[IsCurrentWidgetSpotlight]</visible>
+                    <left>386</left><top>0</top><width>1530</width><height>558</height>
+                    <control type="image"><left>0</left><top>0</top><width>1530</width><height>14</height><texture colordiffuse="ff29435c">colors/color_white.png</texture></control>
+                    <control type="image"><left>0</left><top>548</top><width>1530</width><height>10</height><texture colordiffuse="ff29435c">colors/color_white.png</texture></control>
+                    <control type="image"><left>0</left><top>14</top><width>10</width><height>534</height><texture colordiffuse="ff29435c">colors/color_white.png</texture></control>
+                    <control type="image"><left>1520</left><top>14</top><width>10</width><height>534</height><texture colordiffuse="ff29435c">colors/color_white.png</texture></control>
+                    <control type="image"><left>704</left><top>14</top><width>6</width><height>534</height><texture colordiffuse="ff29435c">colors/color_white.png</texture></control>
+                </control>
+        </definition>
+    </include>
+    <include name="PirateSpotlightTitle">
+                    <left>432</left><top>35</top><width>622</width><height>490</height>
+                    <control type="group">
+                        <width>622</width><height>340</height>
+                        <include content="Bingie_Headline_Item">
+                            <param name="id" value="9100" />
+                            <param name="image" value="$VAR[BingieInfoClearlogo]" />
+                            <param name="text" value="$VAR[BingieInfoLabel]" />
+                            <param name="panel_width" value="622" />
+                            <param name="panel_height" value="340" />
+                            <param name="panel_align" value="center" />
+                            <param name="title_width" value="622" />
+                            <param name="title_top" value="0" />
+                            <param name="title_height" value="340" />
+                        </include>
+                    </control>
+                    <control type="group">
+                        <visible>!String.IsEqual(Container.Property(Pirate.Kind),providers)</visible>
+                        <top>350</top><width>622</width><height>60</height>
+                        <animation effect="slide" end="0,60" time="0" condition="String.IsEmpty(Control.GetLabel(91007))">Conditional</animation>
+                        <include>PiratePanelDetailsRow</include>
+                    </control>
+                    <control type="label" id="91007">
+                        <visible>!String.IsEmpty(Control.GetLabel(91007))</visible>
+                        <top>430</top><width>622</width><height>55</height>
+                        <align>center</align><aligny>center</aligny>
+                        <font>bold29</font>
+                        <textcolor>$INFO[Skin.String(BingieSubLabelTextColor)]</textcolor>
+                        <label>$VAR[BingieEpisodeInfoHeader]</label>
+                        <scroll>false</scroll>
+                    </control>
+    </include>
+    <include name="PirateSidebarSurface">
+            <control type="group">
+                <visible>!Player.HasVideo</visible>
+                <control type="image">
+                    <left>0</left><top>0</top><width>366</width><height>100%</height>
+                    <texture colordiffuse="ff010308">colors/color_white.png</texture>
+                </control>
+                <control type="image"><left>12</left><top>190</top><width>342</width><height>700</height>
+                    <texture>pirate-depth/sidebar-well.png</texture>
+                </control>
+                <control type="image">
+                    <left>366</left><top>0</top><width>7</width><height>100%</height>
+                    <texture colordiffuse="PirateSoftEdge">colors/color_white.png</texture>
+                </control>
+                <control type="image">
+                    <left>373</left><top>0</top><width>8</width><height>100%</height>
+                    <texture colordiffuse="PirateEdge">colors/color_white.png</texture>
+                </control>
+                <control type="image">
+                    <left>381</left><top>0</top><width>5</width><height>100%</height>
+                    <texture colordiffuse="PirateSoftEdge">colors/color_white.png</texture>
+                </control>
+            </control>
+
+            <!-- The Pirate Streaming wordmark -->
+			<control type="group">
+				<visible>!Skin.HasSetting(DisableBingieLogo) + !Window.IsActive(1114) + !Window.IsActive(1120)</visible>
+				<description>The Pirate Streaming brand wordmark</description>
+				<left>30</left><top>22</top><width>300</width><height>128</height>
+				<control type="image"><width>300</width><height>128</height><aspectratio>keep</aspectratio><texture>branding/thepirate-logo.png</texture></control>
+			</control>
+    </include>
+    <include name="PirateShelfDepth">
+            <!-- Decorative only; shares the existing heading rectangle and inherited visibility. -->
+            <!-- Decorative shelf and bevels; no focusable controls. -->
+            <control type="group"><left>316</left><top>57</top><width>1534</width><height>339</height>
+                <include content="PirateRecessedPanel"><param name="width" value="1534" /><param name="height" value="339" /></include>
+            </control>
+            <control type="group"><left>316</left><top>-1</top><width>1534</width><height>56</height>
+<control type="image"><left>0</left><top>56</top><width>1534</width><height>7</height><texture colordiffuse="b0000000" >pirate-depth/vertical.png</texture></control><control type="image"><left>0</left><top>0</top><width>1534</width><height>56</height><texture colordiffuse="PirateSoftEdge" >colors/color_white.png</texture></control><control type="image"><left>0</left><top>0</top><width>1534</width><height>16</height><texture colordiffuse="705c9ac6" >pirate-depth/vertical.png</texture></control><control type="image"><left>0</left><top>0</top><width>1534</width><height>1</height><texture colordiffuse="805883a2" >colors/color_white.png</texture></control><control type="image"><left>0</left><top>42</top><width>1534</width><height>14</height><texture colordiffuse="b0000000" flipy="true">pirate-depth/vertical.png</texture></control><control type="image"><left>0</left><top>53</top><width>1534</width><height>3</height><texture colordiffuse="ff092039" >colors/color_white.png</texture></control>
+            </control>
+    </include>
+    <include name="PiratePagePreview">
+        <control type="group">
+            <visible>$EXP[PiratePagination]</visible>
+            <control type="label">
+                <left>432</left><top>150</top><width>622</width><height>104</height>
+                <font>Bold60</font><align>center</align><aligny>center</aligny>
+                <label>Next Page</label>
+            </control>
+            <control type="label">
+                <left>432</left><top>264</top><width>622</width><height>60</height>
+                <font>Bold29</font><align>center</align><aligny>center</aligny>
+                <label>$INFO[Window.Property(Pirate.WidgetName)]</label>
+            </control>
+            <control type="label">
+                <left>432</left><top>327</top><width>622</width><height>50</height>
+                <font>Reg26</font><align>center</align><aligny>center</aligny>
+                <textcolor>ffbcd4ea</textcolor>
+                <label>$INFO[ListItem.Property(Pirate.PageTarget)]</label>
+            </control>
+            <control type="image">
+                <left>1096</left><top>14</top><width>810</width><height>534</height>
+                <texture>pirate-depth/spotlight-well.png</texture>
+            </control>
+            <control type="image">
+                <left>1201</left><top>153</top><width>600</width><height>256</height>
+                <texture>branding/thepirate-logo.png</texture><aspectratio>keep</aspectratio>
+            </control>
+        </control>
+    </include>
 </includes>

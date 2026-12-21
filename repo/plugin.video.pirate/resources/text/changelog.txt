@@ -1,3 +1,9 @@
+[COLOR dodgerblue][B]Version 2.2.117[/B][/COLOR]
+- Move cloud files to Settings > Accounts. Show subscription status and time remaining where available.
+- Keep widget names and focus when paging through movies and shows. Previous Page on page 2 returns to the original widget.
+- Group duplicate streaming services under one entry per service.
+- Fix list loading on Kodi Piers and keep setup in focus during the first menu rebuild.
+
 [COLOR dodgerblue][B]Version 2.2.116[/B][/COLOR]
 - Fix Real-Debrid file selection, TorBox transfer handling, Premiumize links and Easynews URL encoding.
 - Keep the outlined Extras buttons after startup. Update credits and license notices.

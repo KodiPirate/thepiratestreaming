@@ -5,27 +5,42 @@
             <action label="Connect account" mode="trakt.trakt_authenticate" when="disconnected" />
             <action label="Disconnect account" mode="trakt.trakt_revoke_authentication" when="connected" />
         </row>
-        <row label="Real-Debrid" account="rd.token" description="Manage your account connection.">
+        <row label="Real-Debrid" account="rd.token" provider="rd" description="Manage your account connection.">
+            <folder label="Cloud files" mode="real_debrid.rd_cloud" when="connected" />
+            <folder label="History" mode="real_debrid.rd_downloads" when="connected" />
+            <details label="Account details" mode="real_debrid.rd_account_info" when="connected" />
             <action label="Connect account" mode="real_debrid.authenticate" when="disconnected" />
             <action label="Use account" mode="settings_manager.set_boolean" setting_id="rd.enabled" value="rd.enabled" toggle="true" when="connected" />
             <action label="Disconnect account" mode="real_debrid.revoke_authentication" when="connected" />
         </row>
-        <row label="AllDebrid" account="ad.token" description="Manage your account connection.">
+        <row label="AllDebrid" account="ad.token" provider="ad" description="Manage your account connection.">
+            <folder label="Cloud files" mode="alldebrid.ad_cloud" when="connected" />
+            <folder label="History" mode="alldebrid.ad_downloads" when="connected" />
+            <folder label="Saved links" mode="alldebrid.ad_saved_links" when="connected" />
+            <details label="Account details" mode="alldebrid.ad_account_info" when="connected" />
             <action label="Connect account" mode="alldebrid.authenticate" when="disconnected" />
             <action label="Use account" mode="settings_manager.set_boolean" setting_id="ad.enabled" value="ad.enabled" toggle="true" when="connected" />
             <action label="Disconnect account" mode="alldebrid.revoke_authentication" when="connected" />
         </row>
-        <row label="Premiumize" account="pm.token" description="Manage your account connection.">
+        <row label="Premiumize" account="pm.token" provider="pm" description="Manage your account connection.">
+            <folder label="Cloud files" mode="premiumize.pm_cloud" when="connected" />
+            <folder label="Transfers" mode="premiumize.pm_transfers" when="connected" />
+            <details label="Account details" mode="premiumize.pm_account_info" when="connected" />
             <action label="Connect account" mode="premiumize.authenticate" when="disconnected" />
             <action label="Use account" mode="settings_manager.set_boolean" setting_id="pm.enabled" value="pm.enabled" toggle="true" when="connected" />
             <action label="Disconnect account" mode="premiumize.revoke_authentication" when="connected" />
         </row>
-        <row label="TorBox" account="tb.token" description="Manage your account connection.">
+        <row label="TorBox" account="tb.token" provider="tb" description="Manage your account connection.">
+            <folder label="Cloud files" mode="torbox.tb_cloud" when="connected" />
+            <details label="Account details" mode="torbox.tb_account_info" when="connected" />
             <action label="Connect account" mode="torbox.authenticate" when="disconnected" />
             <action label="Use account" mode="settings_manager.set_boolean" setting_id="tb.enabled" value="tb.enabled" toggle="true" when="connected" />
             <action label="Disconnect account" mode="torbox.revoke_authentication" when="connected" />
         </row>
-        <row label="Easynews" account="easynews_user,easynews_password" description="Manage your login and source access.">
+        <row label="Easynews" account="easynews_user,easynews_password" provider="easynews" description="Manage your login and source access.">
+            <folder label="Search videos" mode="navigator.search_history" action="easynews_video" when="connected" />
+            <folder label="Search images" mode="navigator.search_history" action="easynews_image" when="connected" />
+            <details label="Account details" mode="easynews.account_info" when="connected" />
             <action label="Use account" mode="settings_manager.set_boolean" setting_id="provider.easynews" value="provider.easynews" toggle="true" />
             <action label="Change username" mode="settings_manager.set_string" setting_id="easynews_user" visible="[String.IsEqual(Window(10000).Property(fenlight.provider.easynews),true)]" />
             <action label="Change password" mode="settings_manager.set_string" setting_id="easynews_password" visible="[String.IsEqual(Window(10000).Property(fenlight.provider.easynews),true)]" />

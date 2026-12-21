@@ -179,6 +179,36 @@ def networks():
 {'id': 4353, 'name': 'Discovery+', 'logo': 'ukz1nOG'}, {'id': 132, 'name': 'Oxygen', 'logo': 'uFCQvbR'}, {'id': 244, 'name': 'Discovery ID', 'logo': '07w7BER'}
 	], key=lambda k: k['name'], reverse=True)
 
+# Browsing only. Each service has a square JustWatch icon and one or more
+# TMDB listings, including channel subscriptions under other storefronts.
+_streaming_services = (
+	('Disney Plus', 313118777, (337,)),
+	('Apple TV', 357333613, (350, 2)),
+	('Netflix', 207360008, (8, 175)),
+	('Prime Video', 322992749, (9, 10, 613)),
+	('Hulu', 116305230, (15,)),
+	('Peacock', 194173870, (386,)),
+	('Paramount+', 242706661, (582, 1853, 633)),
+	('Starz', 301254735, (43, 1855, 634, 1794)),
+	('AMC+', 277399832, (526, 1854, 528, 635)),
+	('Discovery+', 241126382, (584,)),
+	('MGM+', 302467394, (34, 583, 636)),
+	('Crunchyroll', 324213205, (283, 1968)),
+	('YouTube', 59562423, (192, 188, 235, 2528)),
+)
+
+def streaming_services(providers):
+	available = {item['id'] for item in providers}
+	services = []
+	for name, icon, ids in _streaming_services:
+		# TMDB accepts a pipe-delimited OR filter. Keep catalog IDs specific
+		# to this media type and group before paginating the service row.
+		provider_ids = '|'.join(str(i) for i in ids if i in available)
+		if provider_ids:
+			services.append({'name': name, 'provider_ids': provider_ids,
+							 'logo': 'https://images.justwatch.com/icon/%s/s332/icon.png' % icon})
+	return services
+
 def watch_providers_movies():
 	return [
 {'id': 337, 'name': 'Disney Plus', 'logo': '/97yvRBw1GzX7fXprcF80er19ot.jpg'}, {'id': 3, 'name': 'Google Play Movies', 'logo': '/8z7rC8uIDaTM91X0ZfkRf04ydj2.jpg'},

@@ -227,14 +227,17 @@
     <!-- Poster Layout -->
     <include name="widget_layout_poster">
         <height>$PARAM[height]</height>
-        <itemlayout height="339" width="239">
+        <itemlayout height="339" width="254">
             <control type="group">
-                <include content="left">
+                <include content="left" condition="![Window.IsActive(Home) | Window.IsActive(1110) | Window.IsActive(1111)]">
                     <param name="left" value="bingie_no_circular_posx"/>
                 </include>
-                <width>240</width>
+                <left>7</left><width>240</width>
                 <height>340</height>
                 <include>PosterPanelBingieLayout</include>
+                <include content="PiratePageTile">
+                    <param name="width" value="224" /><param name="height" value="324" />
+                </include>
 				<include>PosterTagOverlayBingieNoOverride</include>
                 <control type="group">
                     <description>widget label overlay</description>
@@ -246,19 +249,22 @@
                 </control>
             </control>
         </itemlayout>
-        <focusedlayout height="339" width="239" condition="Control.HasFocus($PARAM[widgetid])">
+        <focusedlayout height="339" width="254" condition="Control.HasFocus($PARAM[widgetid])">
             <control type="group">
-                <include content="left">
+                <include content="left" condition="![Window.IsActive(Home) | Window.IsActive(1110) | Window.IsActive(1111)]">
                     <param name="left" value="bingie_no_circular_posx"/>
                 </include>
-                <width>240</width>
+                <left>7</left><width>240</width>
                 <height>340</height>
                 <control type="image">
-                    <visible>![Skin.HasSetting(EnableFixedFrameWidgets) + [Window.IsActive(Home) | $EXP[IsBingieHubsActive]]] | Window.IsActive(1114)</visible>
+                    <visible>Window.IsActive(Home) | Window.IsActive(1110) | Window.IsActive(1111) | ![Skin.HasSetting(EnableFixedFrameWidgets) + $EXP[IsBingieHubsActive]] | Window.IsActive(1114)</visible>
                     <include>PosterThumbFO_DefsBingie</include>
                     <include>thumbsborder_focused</include>
                 </control>
                 <include>PosterPanelBingieLayout</include>
+                <include content="PiratePageTile">
+                    <param name="width" value="224" /><param name="height" value="324" />
+                </include>
 				<include>PosterTagOverlayBingieNoOverride</include>
                 <control type="group">
                     <description>widget label overlay</description>
@@ -274,14 +280,17 @@
                 </include>
             </control>
         </focusedlayout>
-		<focusedlayout height="339" width="239" condition="!Control.HasFocus($PARAM[widgetid])">
+		<focusedlayout height="339" width="254" condition="!Control.HasFocus($PARAM[widgetid])">
             <control type="group">
-                <include content="left">
+                <include content="left" condition="![Window.IsActive(Home) | Window.IsActive(1110) | Window.IsActive(1111)]">
                     <param name="left" value="bingie_no_circular_posx"/>
                 </include>
-                <width>240</width>
+                <left>7</left><width>240</width>
                 <height>340</height>
                 <include>PosterPanelBingieLayout</include>
+                <include content="PiratePageTile">
+                    <param name="width" value="224" /><param name="height" value="324" />
+                </include>
 				<include>PosterTagOverlayBingieNoOverride</include>
                 <control type="group">
                     <description>widget label overlay</description>
@@ -302,48 +311,54 @@
     <!-- widget square layout -->
     <include name="widget_layout_square">
         <height>$PARAM[height]</height>
-        <itemlayout height="339" width="279">
+        <itemlayout height="339" width="304">
             <control type="group">
-                <include content="left">
+                <include content="left" condition="![Window.IsActive(Home) | Window.IsActive(1110) | Window.IsActive(1111)]">
                     <param name="left" value="bingie_no_circular_posx"/>
                 </include>
-                <width>280</width>
+                <left>12</left><width>280</width>
                 <height>280</height>
                 <include>SquarePosterPanelBingieLayout</include>
+                <include content="PiratePageTile">
+                    <param name="width" value="264" /><param name="height" value="264" />
+                </include>
 			<control type="label">
 				<!--Label-->
 				<left>8</left>
 				<right>8</right>
 				<bottom>-47</bottom>
 				<height>61</height>
-				<include condition="Skin.HasSetting(ThumbsLabelAlignmentCenter)">align_center</include>
-				<align>left</align>
+				<align>center</align>
 				<aligny>center</aligny>
-				<label>[B]$VAR[SquareListDetails][/B]</label>
-				<font>Reg26</font>
+				<visible>!$EXP[PiratePagination]</visible>
+                <label>[B]$VAR[SquareListDetails][/B]</label>
+				<font>Reg23</font>
 				<textcolor>$INFO[Skin.String(TagOverlaysTextColor)]</textcolor>
 			</control>
             </control>
         </itemlayout>
-        <focusedlayout height="339" width="279" condition="!Control.HasFocus($PARAM[widgetid])">
+        <focusedlayout height="339" width="304" condition="!Control.HasFocus($PARAM[widgetid])">
             <control type="group">
-                <include content="left">
+                <include content="left" condition="![Window.IsActive(Home) | Window.IsActive(1110) | Window.IsActive(1111)]">
                     <param name="left" value="bingie_no_circular_posx"/>
                 </include>
-                <width>280</width>
+                <left>12</left><width>280</width>
                 <height>280</height>
                 <include>SquarePosterPanelBingieLayout</include>
+                <include content="PiratePageTile">
+                    <param name="width" value="264" /><param name="height" value="264" />
+                </include>
 			<control type="label">
 				<!--Label-->
 				<left>8</left>
 				<right>8</right>
 				<bottom>-47</bottom>
 				<height>61</height>
-				<include condition="Skin.HasSetting(ThumbsLabelAlignmentCenter)">align_center</include>
-				<align>left</align>
+				<align>center</align>
 				<aligny>center</aligny>
-				<label>[B]$VAR[SquareListDetails][/B]</label>
-				<font>Reg26</font>
+				<visible>!$EXP[PiratePagination]</visible>
+                <label>[B]$VAR[SquareListDetails][/B]</label>
+				<font>Reg23</font>
 				<textcolor>$INFO[Skin.String(TagOverlaysTextColor)]</textcolor>
 			</control>
             </control>
@@ -352,31 +367,34 @@
                 <param name="widgetid" value="$PARAM[widgetid]"/>
             </include>
         </focusedlayout>
-		<focusedlayout height="339" width="279" condition="Control.HasFocus($PARAM[widgetid])">
+		<focusedlayout height="339" width="304" condition="Control.HasFocus($PARAM[widgetid])">
             <control type="group">
-                <include content="left">
+                <include content="left" condition="![Window.IsActive(Home) | Window.IsActive(1110) | Window.IsActive(1111)]">
                     <param name="left" value="bingie_no_circular_posx"/>
                 </include>
-                <width>280</width>
+                <left>12</left><width>280</width>
                 <height>280</height>
 				<control type="image">
-					<visible>![Skin.HasSetting(EnableFixedFrameWidgets) + [Window.IsActive(Home) | $EXP[IsBingieHubsActive]]] | Window.IsActive(1114)</visible>
+					<visible>Window.IsActive(Home) | Window.IsActive(1110) | Window.IsActive(1111) | ![Skin.HasSetting(EnableFixedFrameWidgets) + $EXP[IsBingieHubsActive]] | Window.IsActive(1114)</visible>
 					<include>SquareThumbFO</include>
 					<include>thumbsborder_focused</include>
 				</control>
                 <include>SquarePosterPanelBingieLayout</include>
+                <include content="PiratePageTile">
+                    <param name="width" value="264" /><param name="height" value="264" />
+                </include>
 			<control type="label">
 				<!--Label-->
 				<left>8</left>
 				<right>8</right>
 				<bottom>-47</bottom>
 				<height>61</height>
-				<include condition="Skin.HasSetting(ThumbsLabelAlignmentCenter)">align_center</include>
-				<align>left</align>
+				<align>center</align>
 				<aligny>center</aligny>
-				<label>[B]$VAR[SquareListDetails][/B]</label>
-				<font>Reg26</font>
-				<scroll>true</scroll>
+				<visible>!$EXP[PiratePagination]</visible>
+                <label>[B]$VAR[SquareListDetails][/B]</label>
+				<font>Reg23</font>
+				<scroll>false</scroll>
 				<textcolor>$INFO[Skin.String(TagOverlaysTextColor)]</textcolor>
 			</control>
                 <include content="HiddenWidgetButton">
@@ -390,14 +408,17 @@
 	<!-- widget landscape layout -->
     <include name="widget_layout_landscape">
         <height>$PARAM[height]</height>
-        <itemlayout width="418" height="339">
+        <itemlayout width="508" height="339">
             <control type="group">
-                <include content="left">
+                <include content="left" condition="![Window.IsActive(Home) | Window.IsActive(1110) | Window.IsActive(1111)]">
                     <param name="left" value="bingie_no_circular_posx"/>
                 </include>
-                <width>419</width>
+                <left>44</left><width>419</width>
                 <height>242</height>
                 <include>ThumbsViewBingieLayout</include>
+                <include content="PiratePageTile">
+                    <param name="width" value="403" /><param name="height" value="226" />
+                </include>
 			<control type="image">
 				<!-- fallback logo image -->
 				<height>242</height>
@@ -425,40 +446,23 @@
 				<right>8</right>
 				<bottom>-47</bottom>
 				<height>61</height>
-				<include condition="Skin.HasSetting(ThumbsLabelAlignmentCenter)">align_center</include>
-				<align>left</align>
+				<align>center</align>
 				<aligny>center</aligny>
-				<label>[B]$VAR[ThumbListDetails_2][/B]</label>
+				<visible>!$EXP[PiratePagination]</visible>
+                <label>[B]$VAR[ThumbListDetails_2][/B]</label>
 				<font>Reg26</font>
 				<textcolor>$INFO[Skin.String(TagOverlaysTextColor)]</textcolor>
 				<visible>!Window.IsActive(1116)</visible>
 			<scroll>false</scroll>
-            <visible>![[String.IsEqual(ListItem.DBTYPE,episode) | String.IsEqual(ListItem.Property(DBTYPE),episode)] + !String.IsEmpty(ListItem.Episode)]</visible>
-            </control>
-            <control type="label">
-				<!--Label-->
-				<left>8</left>
-				<right>116</right>
-				<bottom>-47</bottom>
-				<height>61</height>
-				<include condition="Skin.HasSetting(ThumbsLabelAlignmentCenter)">align_center</include>
-				<align>left</align>
-				<aligny>center</aligny>
-				<label>[B]$VAR[ThumbListDetails_2][/B]</label>
-				<font>Reg26</font>
-				<textcolor>$INFO[Skin.String(TagOverlaysTextColor)]</textcolor>
-				<visible>!Window.IsActive(1116)</visible>
-			<scroll>false</scroll>
-            <visible>[String.IsEqual(ListItem.DBTYPE,episode) | String.IsEqual(ListItem.Property(DBTYPE),episode)] + !String.IsEmpty(ListItem.Episode)</visible>
             </control>
 			<control type="label">
 				<!--Label-->
-				<width>100</width>
+				<left>8</left>
 				<right>8</right>
-				<bottom>-47</bottom>
+				<bottom>-81</bottom>
 				<height>61</height>
 				
-				<align>right</align>
+				<align>center</align>
 				<aligny>center</aligny>
 				<label>$INFO[ListItem.Season,S,: ]$INFO[ListItem.Episode,E,]</label>
 				<font>Reg22</font>
@@ -472,19 +476,22 @@
             </control>			
             </control>
         </itemlayout>
-        <focusedlayout width="418" height="339" condition="Control.HasFocus($PARAM[widgetid])">
+        <focusedlayout width="508" height="339" condition="Control.HasFocus($PARAM[widgetid])">
             <control type="group">
-                <include content="left">
+                <include content="left" condition="![Window.IsActive(Home) | Window.IsActive(1110) | Window.IsActive(1111)]">
                     <param name="left" value="bingie_no_circular_posx"/>
                 </include>
-                <width>419</width>
+                <left>44</left><width>419</width>
                 <height>242</height>
                 <control type="image">
-                    <visible>![Skin.HasSetting(EnableFixedFrameWidgets) + [Window.IsActive(Home) | $EXP[IsBingieHubsActive]]] | Window.IsActive(1114)</visible>
+                    <visible>Window.IsActive(Home) | Window.IsActive(1110) | Window.IsActive(1111) | ![Skin.HasSetting(EnableFixedFrameWidgets) + $EXP[IsBingieHubsActive]] | Window.IsActive(1114)</visible>
                     <include>ThumbsFO_DefsBingie</include>
                     <include>thumbsborder_focused</include>
                 </control>
                 <include>ThumbsViewItemBingieLayout</include>
+                <include content="PiratePageTile">
+                    <param name="width" value="403" /><param name="height" value="226" />
+                </include>
 				<control type="image">
 					<!-- fallback logo image -->
 					<height>242</height>
@@ -516,40 +523,23 @@
 				<right>8</right>
 				<bottom>-47</bottom>
 				<height>61</height>
-				<include condition="Skin.HasSetting(ThumbsLabelAlignmentCenter)">align_center</include>
-				<align>left</align>
+				<align>center</align>
 				<aligny>center</aligny>
-				<label>[B]$VAR[ThumbListDetails_2][/B]</label>
+				<visible>!$EXP[PiratePagination]</visible>
+                <label>[B]$VAR[ThumbListDetails_2][/B]</label>
 				<font>Reg26</font>
 				<textcolor>$INFO[Skin.String(TagOverlaysTextColor)]</textcolor>
 				<scroll>false</scroll>
 				<visible>!Window.IsActive(1116)</visible>
-			<visible>![[String.IsEqual(ListItem.DBTYPE,episode) | String.IsEqual(ListItem.Property(DBTYPE),episode)] + !String.IsEmpty(ListItem.Episode)]</visible>
-            </control>
-            <control type="label">
-				<!--Label-->
-				<left>8</left>
-				<right>116</right>
-				<bottom>-47</bottom>
-				<height>61</height>
-				<include condition="Skin.HasSetting(ThumbsLabelAlignmentCenter)">align_center</include>
-				<align>left</align>
-				<aligny>center</aligny>
-				<label>[B]$VAR[ThumbListDetails_2][/B]</label>
-				<font>Reg26</font>
-				<textcolor>$INFO[Skin.String(TagOverlaysTextColor)]</textcolor>
-				<scroll>false</scroll>
-				<visible>!Window.IsActive(1116)</visible>
-			<visible>[String.IsEqual(ListItem.DBTYPE,episode) | String.IsEqual(ListItem.Property(DBTYPE),episode)] + !String.IsEmpty(ListItem.Episode)</visible>
             </control>
 			<control type="label">
 				<!--Label-->
-				<width>100</width>
+				<left>8</left>
 				<right>8</right>
-				<bottom>-47</bottom>
+				<bottom>-81</bottom>
 				<height>61</height>
 				
-				<align>right</align>
+				<align>center</align>
 				<aligny>center</aligny>
 				<label>$INFO[ListItem.Season,S,: ]$INFO[ListItem.Episode,E,]</label>
 				<font>Reg22</font>
@@ -563,14 +553,17 @@
             </control>			
             </control>
         </focusedlayout>
-		<focusedlayout width="418" height="339" condition="!Control.HasFocus($PARAM[widgetid])">
+		<focusedlayout width="508" height="339" condition="!Control.HasFocus($PARAM[widgetid])">
             <control type="group">
-                <include content="left">
+                <include content="left" condition="![Window.IsActive(Home) | Window.IsActive(1110) | Window.IsActive(1111)]">
                     <param name="left" value="bingie_no_circular_posx"/>
                 </include>
-                <width>419</width>
+                <left>44</left><width>419</width>
                 <height>242</height>
                 <include>ThumbsViewItemBingieLayout</include>
+                <include content="PiratePageTile">
+                    <param name="width" value="403" /><param name="height" value="226" />
+                </include>
 			<control type="image">
 				<!-- fallback logo image -->
 				<height>242</height>
@@ -602,40 +595,23 @@
 				<right>8</right>
 				<bottom>-47</bottom>
 				<height>61</height>
-				<include condition="Skin.HasSetting(ThumbsLabelAlignmentCenter)">align_center</include>
-				<align>left</align>
+				<align>center</align>
 				<aligny>center</aligny>
-				<label>[B]$VAR[ThumbListDetails_2][/B]</label>
+				<visible>!$EXP[PiratePagination]</visible>
+                <label>[B]$VAR[ThumbListDetails_2][/B]</label>
 				<font>Reg26</font>
 				<textcolor>$INFO[Skin.String(TagOverlaysTextColor)]</textcolor>
 				<visible>!Window.IsActive(1116)</visible>
 			<scroll>false</scroll>
-            <visible>![[String.IsEqual(ListItem.DBTYPE,episode) | String.IsEqual(ListItem.Property(DBTYPE),episode)] + !String.IsEmpty(ListItem.Episode)]</visible>
-            </control>
-            <control type="label">
-				<!--Label-->
-				<left>8</left>
-				<right>116</right>
-				<bottom>-47</bottom>
-				<height>61</height>
-				<include condition="Skin.HasSetting(ThumbsLabelAlignmentCenter)">align_center</include>
-				<align>left</align>
-				<aligny>center</aligny>
-				<label>[B]$VAR[ThumbListDetails_2][/B]</label>
-				<font>Reg26</font>
-				<textcolor>$INFO[Skin.String(TagOverlaysTextColor)]</textcolor>
-				<visible>!Window.IsActive(1116)</visible>
-			<scroll>false</scroll>
-            <visible>[String.IsEqual(ListItem.DBTYPE,episode) | String.IsEqual(ListItem.Property(DBTYPE),episode)] + !String.IsEmpty(ListItem.Episode)</visible>
             </control>
 			<control type="label">
 				<!--Label-->
-				<width>100</width>
+				<left>8</left>
 				<right>8</right>
-				<bottom>-47</bottom>
+				<bottom>-81</bottom>
 				<height>61</height>
 				
-				<align>right</align>
+				<align>center</align>
 				<aligny>center</aligny>
 				<label>$INFO[ListItem.Season,S,: ]$INFO[ListItem.Episode,E,]</label>
 				<font>Reg22</font>
@@ -677,14 +653,7 @@
             <include content="Fixed_Focus_Navigation_Factory">
                 <param name="widgetid" value="$PARAM[widgetid]"/>
             </include>
-            <!-- Decorative only; shares the existing heading rectangle and inherited visibility. -->
-            <!-- Decorative shelf and bevels; no focusable controls. -->
-            <control type="group"><left>316</left><top>57</top><width>1534</width><height>339</height>
-                <include content="PirateRecessedPanel"><param name="width" value="1534" /><param name="height" value="339" /></include>
-            </control>
-            <control type="group"><left>316</left><top>-1</top><width>1534</width><height>56</height>
-<control type="image"><left>0</left><top>56</top><width>1534</width><height>7</height><texture colordiffuse="b0000000" >pirate-depth/vertical.png</texture></control><control type="image"><left>0</left><top>0</top><width>1534</width><height>56</height><texture colordiffuse="PirateSoftEdge" >colors/color_white.png</texture></control><control type="image"><left>0</left><top>0</top><width>1534</width><height>16</height><texture colordiffuse="705c9ac6" >pirate-depth/vertical.png</texture></control><control type="image"><left>0</left><top>0</top><width>1534</width><height>1</height><texture colordiffuse="805883a2" >colors/color_white.png</texture></control><control type="image"><left>0</left><top>42</top><width>1534</width><height>14</height><texture colordiffuse="b0000000" flipy="true">pirate-depth/vertical.png</texture></control><control type="image"><left>0</left><top>53</top><width>1534</width><height>3</height><texture colordiffuse="ff092039" >colors/color_white.png</texture></control>
-            </control>
+            <include>PirateShelfDepth</include>
 
             <control type="label">
                 <height>100%</height><aligny>center</aligny>
@@ -738,7 +707,8 @@
     <include name="widget_base">
         <include content="widget_base_normal">
             <param name="contentStyle" value="$PARAM[contentStyle]" />
-			<param name="container" value="$PARAM[container]" />
+			<param name="widgetName" value="$PARAM[widgetName]" />
+            <param name="container" value="$PARAM[container]" />
 			<param name="position" value="$PARAM[position]" />
 			<param name="width" value="$PARAM[width]" />
 			<param name="height" value="$PARAM[height]" />
@@ -758,7 +728,8 @@
         <onunfocus condition="System.HasAlarm(preview_delay)">CancelAlarm(preview_delay,silent)</onunfocus>
         <onunfocus condition="Skin.HasSetting(BingieAutoTrailer) + $EXP[IsPlayingUnrecognizedContent] + String.IsEmpty(Window(Home).Property(KeepPlayingPreview))">PlayerControl(Stop)</onunfocus>
         <onfocus condition="!String.IsEmpty(Window(Home).Property(KeepPlayingPreview))">ClearProperty(KeepPlayingPreview,home)</onfocus>
-        <!-- Directory items (including Next Page) use Kodi's provider URL and target. -->
+        <!-- Open the requested page. Kodi's default return flag restores the last directory instead. -->
+        <onclick condition="!String.IsEmpty(Container($PARAM[widgetid]).ListItem.Property(Pirate.PageTarget)) | String.IsEqual(Container($PARAM[widgetid]).ListItem.Property(Pirate.Service),true)">ActivateWindow(Videos,$ESCINFO[Container($PARAM[widgetid]).ListItem.FileNameAndPath])</onclick>
         <include content="ContainerShowInfoOnclick" condition="Skin.HasSetting(ShowInformationBypass)">
             <param name="widgetid" value="$PARAM[widgetid]" />
         </include>
@@ -775,8 +746,10 @@
 
     <include name="widget_base_normal">
         <control type="$PARAM[container]" id="$PARAM[widgetid]">
+            <onfocus>SetProperty(Pirate.WidgetName,"$PARAM[widgetName]")</onfocus>
             <visible>Container($PARAM[widgetid]).IsUpdating + Control.IsVisible($PARAM[widgetid]) | Integer.IsGreater(Container($PARAM[widgetid]).NumItems,0)</visible>
             <orientation>$PARAM[position]</orientation>
+            <include condition="Window.IsActive(Home) | Window.IsActive(1110) | Window.IsActive(1111)">PirateMediaRowBounds</include>
             <width>$PARAM[width]</width>
             <include>ScrollTime</include>
             <preloaditems>5</preloaditems>
@@ -1166,4 +1139,27 @@
         </definition>
     </include>
 
+    <include name="PirateMediaRowBounds">
+        <left>390</left><width>1530</width>
+    </include>
+    <include name="PiratePageTile">
+        <control type="group">
+            <visible>$EXP[PiratePagination]</visible>
+            <left>8</left><top>8</top><width>$PARAM[width]</width><height>$PARAM[height]</height>
+            <control type="image">
+                <width>100%</width><height>100%</height>
+                <texture border="12">pirate-depth/sidebar-selector.png</texture>
+            </control>
+            <control type="label">
+                <width>100%</width><height>100%</height><top>-22</top>
+                <font>Bold60</font><align>center</align><aligny>center</aligny>
+                <label>&#187;</label>
+            </control>
+            <control type="label">
+                <width>100%</width><height>100%</height><top>32</top>
+                <font>Bold26</font><align>center</align><aligny>center</aligny>
+                <label>Next Page</label>
+            </control>
+        </control>
+    </include>
 </includes>

@@ -1645,7 +1645,7 @@
         <control type="group">
                 <visible>$EXP[IsMainMenuOpened]</visible>
 				<include>Hide_Menu_Animations</include>
-                <top>54</top>
+                <top>148</top>
 				<left>20</left>
                 <width>bingie_menu_width</width>
                 <height>80</height>
@@ -1722,12 +1722,11 @@
 			<!--Main Menu Items 900-->
             <control type="list" id="900">
                 <top>205</top>
-				<animation effect="slide" end="0,41" condition="Integer.IsEqual(Container(900).NumItems,7)">Conditional</animation>
-				<animation effect="slide" end="0,82" condition="Integer.IsEqual(Container(900).NumItems,6)">Conditional</animation>
-				<animation effect="slide" end="0,123" condition="Integer.IsEqual(Container(900).NumItems,5)">Conditional</animation>
-				<animation effect="slide" end="0,164" condition="Integer.IsEqual(Container(900).NumItems,4)">Conditional</animation>
-				<animation effect="slide" end="0,205" condition="Integer.IsEqual(Container(900).NumItems,3)">Conditional</animation>
-				<animation effect="slide" end="0,246" condition="Integer.IsEqual(Container(900).NumItems,2)">Conditional</animation>
+				<animation effect="slide" end="0,42" condition="Integer.IsEqual(Container(900).NumItems,6)">Conditional</animation>
+				<animation effect="slide" end="0,91" condition="Integer.IsEqual(Container(900).NumItems,5)">Conditional</animation>
+				<animation effect="slide" end="0,140" condition="Integer.IsEqual(Container(900).NumItems,4)">Conditional</animation>
+				<animation effect="slide" end="0,189" condition="Integer.IsEqual(Container(900).NumItems,3)">Conditional</animation>
+				<animation effect="slide" end="0,238" condition="Integer.IsEqual(Container(900).NumItems,2)">Conditional</animation>
 				<animation effect="slide" end="0,287" condition="Integer.IsEqual(Container(900).NumItems,1)">Conditional</animation>
 				<width>bingie_menu_width</width>
                 <height>656</height>
@@ -1746,7 +1745,7 @@
 				<onback condition="Window.IsActive(1109) + !String.IsEmpty(Window.Property(KeepSuggestions))">1007</onback>
                 <onup>40000</onup>
                 <ondown>40003</ondown>
-				<itemlayout height="82" width="bingie_menu_width" condition="![Control.HasFocus(900) | Control.HasFocus(4444) | Control.HasFocus(40000) | Control.HasFocus(40003)]">
+				<itemlayout height="98" width="bingie_menu_width" condition="![Control.HasFocus(900) | Control.HasFocus(4444) | Control.HasFocus(40000) | Control.HasFocus(40003)]">
                     <!--this red line just for slim menu-->
                     <include content="Bingie_Menu_Current_Indicator"> 
                          <param name="visibility" value="$EXP[IsMenuEntryActive] + !$EXP[IsMainMenuOpened]" />
@@ -1765,7 +1764,7 @@
                         <param name="textcolor" value="$INFO[Skin.String(MainMenuTextColor)]" />
                     </include>
                 </itemlayout>
-                <focusedlayout height="82" width="bingie_menu_width" condition="[Control.HasFocus(900) | Control.HasFocus(4444)]">
+                <focusedlayout height="98" width="bingie_menu_width" condition="[Control.HasFocus(900) | Control.HasFocus(4444)]">
                     <!--Keep the active label plate behind its text.-->
                     <include content="Bingie_Menu_Current_Indicator">
                         <param name="visibility" value="true" />
@@ -1779,7 +1778,7 @@
                     <!-- home behavior onfocus -->
                     <include>HiddenHomeMenuButton</include>
                 </focusedlayout>
-				<focusedlayout height="82" width="bingie_menu_width" condition="[Control.HasFocus(40000) | Control.HasFocus(40003)]">
+				<focusedlayout height="98" width="bingie_menu_width" condition="[Control.HasFocus(40000) | Control.HasFocus(40003)]">
                     <!--Keep the active label plate behind its text.-->
                     <include content="Bingie_Menu_Current_Indicator">
                         <param name="visibility" value="$EXP[IsMainMenuOpened] + $EXP[IsMenuEntryActive]" />
@@ -1792,7 +1791,7 @@
                     <!-- home behavior onfocus -->
                     <include>HiddenHomeMenuButton</include>
                 </focusedlayout>
-                <focusedlayout height="82" width="bingie_menu_width" condition="![Control.HasFocus(900) | Control.HasFocus(4444)]">
+                <focusedlayout height="98" width="bingie_menu_width" condition="![Control.HasFocus(900) | Control.HasFocus(4444)]">
 					<include content="Bingie_Menu_Current_Indicator"> 
                          <param name="visibility" value="$EXP[IsMenuEntryActive] + !$EXP[IsMainMenuOpened]" />
                          <param name="left" value="112" /> 
@@ -1856,12 +1855,11 @@
         <control type="group">
             <posx>378</posx>
             <posy>156</posy>
-			<animation effect="slide" end="0,41" condition="Integer.IsEqual(Container(900).NumItems,7)">Conditional</animation>
-			<animation effect="slide" end="0,82" condition="Integer.IsEqual(Container(900).NumItems,6)">Conditional</animation>
-			<animation effect="slide" end="0,123" condition="Integer.IsEqual(Container(900).NumItems,5)">Conditional</animation>
-			<animation effect="slide" end="0,164" condition="Integer.IsEqual(Container(900).NumItems,4)">Conditional</animation>
-			<animation effect="slide" end="0,205" condition="Integer.IsEqual(Container(900).NumItems,3)">Conditional</animation>
-			<animation effect="slide" end="0,246" condition="Integer.IsEqual(Container(900).NumItems,2)">Conditional</animation>
+			<animation effect="slide" end="0,42" condition="Integer.IsEqual(Container(900).NumItems,6)">Conditional</animation>
+			<animation effect="slide" end="0,91" condition="Integer.IsEqual(Container(900).NumItems,5)">Conditional</animation>
+			<animation effect="slide" end="0,140" condition="Integer.IsEqual(Container(900).NumItems,4)">Conditional</animation>
+			<animation effect="slide" end="0,189" condition="Integer.IsEqual(Container(900).NumItems,3)">Conditional</animation>
+			<animation effect="slide" end="0,238" condition="Integer.IsEqual(Container(900).NumItems,2)">Conditional</animation>
 			<animation effect="slide" end="0,287" condition="Integer.IsEqual(Container(900).NumItems,1)">Conditional</animation>
             <animation type="Conditional" condition="Control.IsVisible(4444)">
                 <effect type="slide" start="-10" end="0" time="200" delay="0" tween="cubic" easing="inout"/>
@@ -1876,28 +1874,28 @@
                 <effect type="slide" start="0" end="-300" time="5" delay="145" />
             </animation>
             <animation type="Conditional" condition="Integer.IsGreater(Container(900).Position,0)">
-                <effect type="slide" end="0,82" time="0" delay="0" />
+                <effect type="slide" end="0,98" time="0" delay="0" />
             </animation>
             <animation type="Conditional" condition="Integer.IsGreater(Container(900).Position,1)">
-                <effect type="slide" end="0,82" time="0" delay="0" />
+                <effect type="slide" end="0,98" time="0" delay="0" />
             </animation>
             <animation type="Conditional" condition="Integer.IsGreater(Container(900).Position,2)">
-                <effect type="slide" end="0,82" time="0" delay="0" />
+                <effect type="slide" end="0,98" time="0" delay="0" />
             </animation>
             <animation type="Conditional" condition="Integer.IsGreater(Container(900).Position,3)">
-                <effect type="slide" end="0,82" time="0" delay="0" />
+                <effect type="slide" end="0,98" time="0" delay="0" />
             </animation>
             <animation type="Conditional" condition="Integer.IsGreater(Container(900).Position,4)">
-                <effect type="slide" end="0,82" time="0" delay="0" />
+                <effect type="slide" end="0,98" time="0" delay="0" />
             </animation>
 			<animation type="Conditional" condition="Integer.IsGreater(Container(900).Position,5)">
-                <effect type="slide" end="0,82" time="0" delay="0" />
+                <effect type="slide" end="0,98" time="0" delay="0" />
             </animation>
 			<animation type="Conditional" condition="Integer.IsGreater(Container(900).Position,6)">
-                <effect type="slide" end="0,82" time="0" delay="0" />
+                <effect type="slide" end="0,98" time="0" delay="0" />
             </animation>
 			<animation type="Conditional" condition="Integer.IsGreater(Container(900).Position,7)">
-                <effect type="slide" end="0,82" time="0" delay="0" />
+                <effect type="slide" end="0,98" time="0" delay="0" />
             </animation>
 
             <!--Panel on Home (submenu Panel) -->
@@ -2043,7 +2041,7 @@
 
     <include name="Bingie_Menu_Label_Defs">
         <visible>true</visible><width>230</width><height>82</height><align>left</align><left>130</left><aligny>center</aligny><font>Reg24</font>
-        <animation effect="slide" start="0" end="385" time="1" delay="200" condition="!$EXP[IsMainMenuOpened]">Conditional</animation>
+        <animation effect="slide" start="0" end="385" time="1" delay="200" condition="!$EXP[IsMainMenuOpened] + !Control.IsVisible(529)">Conditional</animation>
         <textcolor>ffffffff</textcolor><label>[CAPITALIZE]$INFO[ListItem.Label][/CAPITALIZE]</label><scroll>false</scroll>
     </include>
 

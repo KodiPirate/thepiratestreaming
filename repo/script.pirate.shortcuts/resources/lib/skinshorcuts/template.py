@@ -10,6 +10,7 @@ import ast
 import operator
 import os
 import xml.etree.ElementTree as ETree
+from urllib.parse import urlencode
 
 import xbmc
 import xbmcvfs
@@ -17,7 +18,7 @@ from simpleeval import SimpleEval
 from simpleeval import simple_eval
 
 from .common import log
-from .constants import SKIN_SHORTCUTS_PATH
+from .constants import SKIN_DIR, SKIN_SHORTCUTS_PATH
 
 
 class Template:
@@ -773,6 +774,15 @@ class Template:
                         # so if it wasn't specified, include a log error
                         log("Invalid template - cannot set property directly to menu item "
                             "elements value when using multiple rules for single property")
+
+        # Widget requests can finish after the user has opened Videos. Keep the
+        # source row on the generated URL without changing the saved shortcut.
+        path = properties.get("widgetPath") or ""
+        title = properties.get("widgetName")
+        if (SKIN_DIR == "skin.pirate" and title and
+                path.startswith("plugin://plugin.video.pirate/?") and
+                "&pirate_widget=" not in path):
+            properties["pirateWidgetQuery"] = "&" + urlencode({"pirate_widget": title})
 
         return properties
 

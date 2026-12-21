@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<includes>
+    <include name="PirateBrowse">
+        <control type="group">
+            <visible>!String.IsEmpty(Container.Property(Pirate.Page))</visible>
+            <defaultcontrol always="true">529</defaultcontrol>
+            <include>FullscreenDimensions</include>
+            <control type="image">
+                <include>FullscreenDimensions</include>
+                <texture colordiffuse="PirateNavy">colors/color_white.png</texture>
+            </control>
+            <include>PirateSidebarSurface</include>
+            <include content="PirateSpotlightPanels">
+                <param name="artwork" value="$INFO[Container(529).ListItem.Art(fanart)]" />
+            </include>
+            <control type="group">
+                <include>PirateSpotlightTitle</include>
+            </control>
+            <control type="group">
+                <visible>!String.IsEqual(Container.Property(Pirate.Kind),providers)</visible>
+                <top>440</top><right>10</right><width>100%</width>
+                <include>new_footer</include>
+            </control>
+            <control type="group">
+                <left>70</left><top>565</top><height>56</height>
+                <include>PirateShelfDepth</include>
+                <control type="label">
+                    <left>325</left><top>-1</top><width>1500</width><height>56</height>
+                    <font>Bold31</font><aligny>center</aligny>
+                    <textcolor>$INFO[Skin.String(BingieHeaderTextColor)]</textcolor>
+                    <label>$VAR[PirateBrowseHeading]</label>
+                </control>
+            </control>
+            <control type="list" id="529">
+                <visible>!String.IsEmpty(Container.Property(Pirate.Page))</visible>
+                <viewtype label="31027">list</viewtype>
+                <left>390</left><top>623</top><width>1530</width><height>339</height>
+                <orientation>horizontal</orientation><include>ScrollTime</include>
+                <onfocus>SetProperty(Pirate.BrowseReady,true)</onfocus>
+                <onleft>SetFocus(900,$VAR[PirateBrowseMenuPosition],absolute)</onleft>
+                <onright>noop</onright><onup>noop</onup>
+                <onback>9053</onback>
+                <ondown condition="!String.IsEmpty(Container.Property(Pirate.Next))">9052</ondown>
+                <ondown condition="String.IsEmpty(Container.Property(Pirate.Next))">9051</ondown>
+                <itemlayout height="339" width="508" condition="Container.Content(tvshows) | Container.Content(episodes)">
+                    <control type="group">
+                        <left>9</left><width>490</width><height>276</height>
+                        <include>ThumbsViewItemBingieLayout</include>
+                        <include>PirateBrowseShowTitle</include>
+                    </control>
+                </itemlayout>
+                <focusedlayout height="339" width="508" condition="Container.Content(tvshows) | Container.Content(episodes)">
+                    <control type="group">
+                        <left>9</left><width>490</width><height>276</height>
+                        <include>ThumbsViewBingieLayoutFocus</include>
+                        <include>PirateBrowseShowTitle</include>
+                    </control>
+                </focusedlayout>
+                <itemlayout height="339" width="304" condition="String.IsEqual(Container.Property(Pirate.Kind),providers)">
+                    <include>PirateServiceCard</include>
+                </itemlayout>
+                <focusedlayout height="339" width="304" condition="String.IsEqual(Container.Property(Pirate.Kind),providers)">
+                    <include content="PirateServiceCard"><param name="focus" value="true" /></include>
+                </focusedlayout>
+                <itemlayout height="339" width="254">
+                    <control type="group">
+                        <left>7</left><width>240</width><height>340</height>
+                        <include>PosterPanelBingieLayout</include>
+                        <include>PosterTagOverlayBingieNoOverride</include>
+                        <include>PosterTagOverlayBingie</include>
+                    </control>
+                </itemlayout>
+                <focusedlayout height="339" width="254">
+                    <control type="group">
+                        <left>7</left><width>240</width><height>340</height>
+                        <include>PosterPanelBingieLayoutFocus</include>
+                        <include>PosterTagOverlayBingieNoOverride</include>
+                        <include>PosterTagOverlayBingie</include>
+                    </control>
+                </focusedlayout>
+            </control>
+            <control type="list" id="900">
+                <left>-10</left><top>247</top><width>bingie_menu_width</width><height>588</height>
+                <orientation>vertical</orientation>
+                <onfocus condition="String.IsEmpty(Window.Property(Pirate.BrowseReady))">SetFocus(529)</onfocus>
+                <onright>529</onright><onback>529</onback>
+                <onup>900</onup><ondown>900</ondown>
+                <itemlayout height="98" width="bingie_menu_width">
+                    <include>PirateBrowseMenuItem</include>
+                </itemlayout>
+                <focusedlayout height="98" width="bingie_menu_width">
+                    <include content="Bingie_Menu_Current_Indicator">
+                        <param name="visibility" value="Control.HasFocus(900)" />
+                        <param name="texture" value="pirate-depth/focus.png" />
+                        <param name="left" value="112" />
+                    </include>
+                    <include>PirateBrowseMenuItem</include>
+                </focusedlayout>
+                <include>MainMenuContent</include>
+            </control>
+            <control type="button" id="9051">
+                <left>400</left><label>Previous Page</label>
+                <include>PiratePageButton</include>
+                <enable>String.IsEqual(Container.Property(Pirate.PreviousWidget),true) | !String.IsEmpty(Container.Property(Pirate.Previous))</enable>
+                <onleft>SetFocus(900,$VAR[PirateBrowseMenuPosition],absolute)</onleft>
+                <onright>9052</onright>
+                <onclick condition="String.IsEqual(Container.Property(Pirate.PreviousWidget),true)">SetFocus(9053)</onclick>
+                <onclick condition="!String.IsEmpty(Container.Property(Pirate.Previous))">Container.Update($INFO[Container.Property(Pirate.Previous)],replace)</onclick>
+                <onclick condition="!String.IsEmpty(Container.Property(Pirate.Previous))">SetFocus(529,0,absolute)</onclick>
+            </control>
+            <control type="label">
+                <left>870</left><top>986</top><width>566</width><height>74</height>
+                <font>Bold26</font><align>center</align><aligny>center</aligny>
+                <label>$INFO[Container.Property(Pirate.Page)]</label>
+            </control>
+            <control type="button" id="9052">
+                <left>1446</left><label>Next Page</label>
+                <include>PiratePageButton</include>
+                <enable>!String.IsEmpty(Container.Property(Pirate.Next))</enable>
+                <onleft>9051</onleft><onright>noop</onright>
+                <onclick>Container.Update($INFO[Container.Property(Pirate.Next)],replace)</onclick>
+                <onclick>SetFocus(529,0,absolute)</onclick>
+            </control>
+            <!-- Back must have a focusable target on the first frame. If Kodi restores
+                 this control when opening Videos, send focus to the row instead. -->
+            <control type="button" id="9053">
+                <left>-10</left><width>1</width><height>1</height>
+                <onfocus condition="!String.IsEmpty(Window.Property(Pirate.BrowseReady)) + String.IsEmpty(Container.Property(Pirate.Parent))">ReplaceWindow($VAR[PirateBrowseOrigin])</onfocus>
+                <onfocus condition="String.IsEmpty(Window.Property(Pirate.BrowseReady)) | !String.IsEmpty(Container.Property(Pirate.Parent))">SetFocus(529)</onfocus>
+                <onfocus condition="!String.IsEmpty(Window.Property(Pirate.BrowseReady)) + !String.IsEmpty(Container.Property(Pirate.Parent))">Container.Update($INFO[Container.Property(Pirate.Parent)],replace)</onfocus>
+            </control>
+        </control>
+    </include>
+    <include name="PirateServiceCard">
+        <param name="focus" default="false" />
+        <definition>
+            <control type="group">
+                <left>12</left><width>280</width><height>280</height>
+                <control type="image">
+                    <visible>$PARAM[focus]</visible>
+                    <width>280</width><height>280</height>
+                    <texture border="12">pirate-depth/focus.png</texture>
+                </control>
+                <control type="image">
+                    <left>6</left><top>6</top><width>268</width><height>268</height>
+                    <texture>$INFO[ListItem.Icon]</texture><aspectratio>keep</aspectratio>
+                </control>
+                <control type="label">
+                    <top>280</top><width>280</width><height>50</height>
+                    <align>center</align><font>Reg23</font><label>[B]$INFO[ListItem.Label][/B]</label><scroll>false</scroll>
+                </control>
+            </control>
+        </definition>
+    </include>
+    <include name="PirateBrowseMenuItem">
+        <include content="Bingie_Menu_Current_Indicator">
+            <param name="visibility" value="!Control.HasFocus(900) + [[[Container.Content(tvshows) | Container.Content(episodes) | String.Contains(Container.FolderPath,menu_type=tvshow)] + String.IsEqual(ListItem.Property(defaultID),shows)] | [[Container.Content(movies) | String.Contains(Container.FolderPath,menu_type=movie)] + String.IsEqual(ListItem.Property(defaultID),movies)]]" />
+            <param name="left" value="112" />
+        </include>
+        <include content="Bingie_Menu_IconFOCUS"><param name="includeAnimCond" value="false" /></include>
+        <include>Bingie_Menu_Label</include>
+    </include>
+    <variable name="PirateBrowseHeading">
+        <value condition="!String.IsEmpty(Container.Property(Pirate.WidgetName))">$INFO[Container.Property(Pirate.WidgetName)]</value>
+        <value condition="String.IsEqual(Container.Property(Pirate.Kind),providers)">Browse by Streaming Service</value>
+        <value condition="Container.Content(episodes)">$INFO[Container.PluginCategory]</value>
+        <value condition="Container.Content(tvshows)">TV Shows</value>
+        <value>$LOCALIZE[342]</value>
+    </variable>
+    <variable name="PirateBrowseOrigin">
+        <value condition="Window.Previous(1110)">1110</value>
+        <value condition="Window.Previous(1111)">1111</value>
+        <value>Home</value>
+    </variable>
+    <variable name="PirateBrowseMenuPosition">
+        <value condition="Container.Content(tvshows) | Container.Content(episodes) | String.Contains(Container.FolderPath,menu_type=tvshow)">2</value>
+        <value>4</value>
+    </variable>
+    <include name="PirateBrowseShowTitle">
+        <control type="label">
+            <left>8</left><top>275</top><width>474</width><height>55</height>
+            <align>center</align><font>Bold26</font><label>$INFO[ListItem.Title]</label><scroll>false</scroll>
+        </control>
+    </include>
+    <include name="PiratePageButton">
+        <top>986</top><width>460</width><height>74</height>
+        <font>Bold26</font><align>center</align><aligny>center</aligny>
+        <texturefocus border="12">pirate-depth/focus.png</texturefocus>
+        <texturenofocus border="12" colordiffuse="ff7792aa">pirate-depth/sidebar-selector.png</texturenofocus>
+        <onup>529</onup><onback>529</onback><ondown>noop</ondown>
+    </include>
+</includes>

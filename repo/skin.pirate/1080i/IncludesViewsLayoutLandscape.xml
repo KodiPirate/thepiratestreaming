@@ -197,8 +197,7 @@
             <right>16</right>
             <bottom>9</bottom>
             <height>61</height>
-            <include condition="Skin.HasSetting(ThumbsLabelAlignmentCenter)">align_center</include>
-            <align>left</align>
+            <align>center</align>
             <aligny>center</aligny>
             <label>$VAR[ThumbListDetails]</label>
             <font>landscapetag</font>
@@ -212,8 +211,7 @@
             <right>16</right>
             <bottom>9</bottom>
             <height>61</height>
-            <include condition="Skin.HasSetting(ThumbsLabelAlignmentCenter)">align_center</include>
-            <align>left</align>
+            <align>center</align>
             <aligny>center</aligny>
             <label>$VAR[ThumbListDetails]</label>
             <font>landscapetag</font>
@@ -242,8 +240,7 @@
             <right>16</right>
             <bottom>9</bottom>
             <height>61</height>
-            <include condition="Skin.HasSetting(ThumbsLabelAlignmentCenter)">align_center</include>
-            <align>left</align>
+            <align>center</align>
             <aligny>center</aligny>
             <label>$VAR[ThumbListDetails]</label>
             <font>landscapetag</font>
@@ -257,8 +254,7 @@
             <right>16</right>
             <bottom>9</bottom>
             <height>61</height>
-            <include condition="Skin.HasSetting(ThumbsLabelAlignmentCenter)">align_center</include>
-            <align>left</align>
+            <align>center</align>
             <aligny>center</aligny>
             <label>$VAR[ThumbListDetails]</label>
             <font>landscapetag</font>
@@ -287,8 +283,7 @@
             <right>12</right>
             <bottom>9</bottom>
             <height>57</height>
-            <include condition="Skin.HasSetting(ThumbsLabelAlignmentCenter)">align_center</include>
-            <align>left</align>
+            <align>center</align>
             <aligny>center</aligny>
             <label>$VAR[ThumbListDetails]</label>
             <font>postertagsmall</font>
@@ -302,8 +297,7 @@
             <right>12</right>
             <bottom>9</bottom>
             <height>57</height>
-            <include condition="Skin.HasSetting(ThumbsLabelAlignmentCenter)">align_center</include>
-            <align>left</align>
+            <align>center</align>
             <aligny>center</aligny>
             <label>$VAR[ThumbListDetails]</label>
             <font>postertagsmall</font>
@@ -328,12 +322,11 @@
         </control>
         <control type="textbox">
             <!--Label-->
-            <left>18</left>
-            <right>8</right>
+            <left>13</left>
+            <right>13</right>
             <bottom>9</bottom>
             <height>80</height>
-            <include condition="Skin.HasSetting(ThumbsLabelAlignmentCenter)">align_center</include>
-            <align>left</align>
+            <align>center</align>
             <aligny>center</aligny>
             <label>$VAR[ThumbListDetails]</label>
             <font>landscapetaglarge</font>
@@ -343,12 +336,11 @@
         </control>
 		<control type="textbox">
             <!--Label-->
-            <left>18</left>
-            <right>8</right>
+            <left>13</left>
+            <right>13</right>
             <bottom>9</bottom>
             <height>80</height>
-            <include condition="Skin.HasSetting(ThumbsLabelAlignmentCenter)">align_center</include>
-            <align>left</align>
+            <align>center</align>
             <aligny>center</aligny>
             <label>$VAR[ThumbListDetails]</label>
             <font>landscapetaglarge</font>

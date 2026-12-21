@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- BINGIE -->
-<addon id="skin.pirate" version="2.2.102.32" name="The Pirate Skin" provider-name="KodiPirate">
+<addon id="skin.pirate" version="2.2.102.33" name="The Pirate Skin" provider-name="KodiPirate">
 	<requires>
 		<import version="5.17.0" addon="xbmc.gui"/>
 		<import addon="script.pirate.helper" version="1.1.42"/>
 		<import addon="script.pirate.toolbox" version="1.0.3"/>
 		<import addon="script.pirate.widgets" version="1.0.5"/>
-		<import addon="script.pirate.shortcuts" version="1.0.4"/>
+		<import addon="script.pirate.shortcuts" version="1.0.5"/>
 		<import addon="resource.images.studios.coloured" version="0.0.24" />
 		<import addon="plugin.video.tmdb.pirate.helper" version="1.0.18" />
 		<import addon="plugin.program.autocompletion" version="2.1.4" />
-		<import addon="plugin.video.pirate" version="2.2.116"/>
+		<import addon="plugin.video.pirate" version="2.2.117"/>
         <import addon="script.pirate.maintenance" version="1.0.8"/>
 		<import addon="resource.uisounds.pirate" version="1.0.2"/>
 	</requires>
@@ -28,7 +28,7 @@
 		<description lang="es_ES">The Pirate Streaming - tu hogar de películas y series favoritas!</description>
 		<description lang="es_AR">The Pirate Streaming - tu hogar de películas y series favoritas!</description>
 		<description lang="es_MX">The Pirate Streaming - tu hogar de películas y series favoritas!</description>
-		<news>Remove the video library Options panel and legacy Skin Settings links. Suppress the TMDb Helper browse menu and remove the TV Guide scrollbar.</news>
+		<news>Use the Home spotlight on paginated lists. Show whole cards, center labels and return to the original widget from page 2.</news>
 		<platform>all</platform>
 		<license>GPL v2.0</license>
 		<forum></forum>

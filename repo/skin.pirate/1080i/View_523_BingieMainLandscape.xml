@@ -106,8 +106,7 @@
 							<right>8</right>
 							<bottom>-47</bottom>
 							<height>61</height>
-							<include condition="Skin.HasSetting(ThumbsLabelAlignmentCenter)">align_center</include>
-							<align>left</align>
+							<align>center</align>
 							<aligny>center</aligny>
 							<label>[B]$VAR[ThumbListDetails_2][/B]</label>
 							<font>Reg26</font>
@@ -119,8 +118,7 @@
 							<right>8</right>
 							<bottom>-81</bottom>
 							<height>61</height>
-							<include condition="Skin.HasSetting(ThumbsLabelAlignmentCenter)">align_center</include>
-							<align>left</align>
+							<align>center</align>
 							<aligny>center</aligny>
 							<label>$VAR[ThumbListDetails_3]</label>
 							<font>tagsecrow</font>
@@ -153,8 +151,7 @@
 							<right>8</right>
 							<bottom>-47</bottom>
 							<height>61</height>
-							<include condition="Skin.HasSetting(ThumbsLabelAlignmentCenter)">align_center</include>
-							<align>left</align>
+							<align>center</align>
 							<aligny>center</aligny>
 							<label>[B]$VAR[ThumbListDetails_2][/B]</label>
 							<font>Reg26</font>
@@ -167,8 +164,7 @@
 							<right>8</right>
 							<bottom>-81</bottom>
 							<height>61</height>
-							<include condition="Skin.HasSetting(ThumbsLabelAlignmentCenter)">align_center</include>
-							<align>left</align>
+							<align>center</align>
 							<aligny>center</aligny>
 							<label>$VAR[ThumbListDetails_3]</label>
 							<font>tagsecrow</font>

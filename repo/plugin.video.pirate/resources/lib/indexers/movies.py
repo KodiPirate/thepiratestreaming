@@ -22,7 +22,7 @@ class Movies:
 		self.category_name = self.params_get('category_name', None) or self.params_get('name', None) or 'Movies'
 		self.id_type, self.list, self.action = self.params_get('id_type', 'tmdb_id'), self.params_get('list', []), self.params_get('action', None)
 		self.tmdb_api_key = settings.tmdb_api_key()
-		self.items, self.new_page, self.total_pages, self.is_external = [], {}, None, kodi_utils.external()
+		self.items, self.new_page, self.total_pages, self.is_external = [], {}, None, kodi_utils.external(self.params)
 		if self.is_external:
 			self.widget_hide_next_page = settings.widget_hide_next_page()
 			self.widget_hide_watched = self.action not in ('watched_movies', 'recent_watched_movies') and settings.widget_hide_watched()
@@ -44,23 +44,39 @@ class Movies:
 			try: function = manual_function_import(var_module, import_function)
 			except: pass
 			if page_no == 1 and not self.is_external: kodi_utils.set_property('fenlight.exit_params', kodi_utils.folder_path())
-			if self.action in self.main:
+			if (kodi_utils.browse_pages() and self.action in self.main + self.special + self.trakt_main + ('tmdb_movies_discover',)
+					and self.action not in ('ai_similar', 'trakt_movies_top10_boxoffice')
+					and self.params_get('random') != 'true'):
+				from modules.browse_pages import remote
+				key = self.params_get('url') if self.action == 'tmdb_movies_discover' else self.params_get('key_id') or self.params_get('query')
+				filtered = self.action in self.special + ('tmdb_movies_discover',)
+				fetch = (lambda page: function(key, page)) if filtered else function
+				rows, self.total_pages, more = remote(fetch, page_no, 'movies',
+					self.params_get('widget_origin') == 'true' or (self.is_external and not self.params_get('pirate_page')))
+				if self.action.startswith('trakt_'):
+					self.id_type = 'trakt_dict'
+					self.list = [i.get('movie', i)['ids'] for i in rows]
+				else: self.list = [i['id'] for i in rows]
+				if more: self.new_page = {'new_page': str(page_no + 1)}
+			elif self.action in self.main:
 				data = function(page_no)
 				results = data['results']
 				self.list = [i['id'] for i in results]
-				if data['total_pages'] > page_no: self.new_page = {'new_page': str(data['page'] + 1)}
+				self.total_pages = min(data['total_pages'], 500)
+				if self.total_pages > page_no: self.new_page = {'new_page': str(data['page'] + 1)}
 			elif self.action in self.special:
 				key_id = self.params_get('key_id') or self.params_get('query')
 				if not key_id: raise ValueError("Missing list filter")
 				data = function(key_id, page_no)
 				results = data['results']
 				self.list = [i['id'] for i in results]
-				if data['total_pages'] > page_no: self.new_page = {'new_page': str(data['page'] + 1), 'key_id': key_id}
+				self.total_pages = min(data['total_pages'], 500)
+				if self.total_pages > page_no: self.new_page = {'new_page': str(data['page'] + 1), 'key_id': key_id}
 			elif self.action in self.personal:
 				data = function('movie', page_no)
 				data, total_pages = self.paginate_list(data, page_no)
 				self.list = [i['media_id'] for i in data]
-				if total_pages > 2: self.total_pages = total_pages
+				self.total_pages = total_pages
 				if total_pages > page_no: self.new_page = {'new_page': str(page_no + 1), 'paginate_start': self.paginate_start}
 			elif self.action in self.trakt_main:
 				self.id_type = 'trakt_dict'
@@ -74,7 +90,7 @@ class Movies:
 				if self.action in ('trakt_collection_lists', 'trakt_watchlist_lists', 'trakt_favorites'): total_pages = 1
 				else: data, total_pages = self.paginate_list(data, page_no)
 				self.list = [i['media_ids'] for i in data]
-				if total_pages > 2: self.total_pages = total_pages
+				self.total_pages = total_pages
 				try:
 					if total_pages > page_no: self.new_page = {'new_page': str(page_no + 1), 'paginate_start': self.paginate_start}
 				except: pass
@@ -83,7 +99,7 @@ class Movies:
 				data = function('movies')
 				data, total_pages = self.paginate_list(data, page_no)
 				self.list = [i['ids'] for i in data]
-				if total_pages > 2: self.total_pages = total_pages
+				self.total_pages = total_pages
 				try:
 					if total_pages > page_no: self.new_page = {'new_page': str(page_no + 1), 'paginate_start': self.paginate_start}
 				except: pass
@@ -92,7 +108,8 @@ class Movies:
 				data = function(url, page_no)
 				results = data['results']
 				self.list = [i['id'] for i in results]
-				if data['total_pages'] > page_no: self.new_page = {'url': url, 'new_page': str(data['page'] + 1)}
+				self.total_pages = min(data['total_pages'], 500)
+				if self.total_pages > page_no: self.new_page = {'url': url, 'new_page': str(data['page'] + 1)}
 			elif self.action  == 'tmdb_movies_sets':
 				self.movieset_list_active = True
 				data = sorted(movieset_meta(self.params_get('key_id'), self.tmdb_api_key)['parts'], key=lambda k: k['release_date'] or '2050')
@@ -112,14 +129,12 @@ class Movies:
 				self.list = imdb_more_like_this(key_id)
 			kodi_utils.add_items(handle, self.worker())
 			if not self.items: self.new_page = {}
-			if self.total_pages and self.total_pages > 2 and settings.jump_to_enabled() and not self.is_external:
-				url_params = json.dumps({**self.new_page, **{'mode': 'build_movie_list', 'action': self.action, 'category_name': self.category_name}})
-				kodi_utils.add_dir(handle, {'mode': 'navigate_to_page_choice', 'current_page': page_no, 'total_pages': self.total_pages, 'url_params': url_params},
-											'Jump To...', 'item_jump', kodi_utils.get_icon('item_jump_landscape'), isFolder=False)
-			if self.new_page and not self.widget_hide_next_page:
+			if self.items and (self.new_page or self.params_get('new_page')):
+				has_next = bool(self.new_page)
 				self.new_page = dict(self.params, **self.new_page)
 				self.new_page.update({'mode': 'build_movie_list', 'action': self.action, 'category_name': self.category_name})
-				kodi_utils.add_dir(handle, self.new_page, 'Next Page (%s) >>' % self.new_page['new_page'], 'nextpage', kodi_utils.get_icon('nextpage_landscape'))
+				kodi_utils.media_pages(handle, self.new_page, page_no, self.total_pages, has_next,
+					self.is_external, self.widget_hide_next_page, 'movies')
 		except Exception as exc:
 			kodi_utils.logger('Directory listing failed', '%s: %s' % (self.action, type(exc).__name__))
 			kodi_utils.notification('Could not load this list. Please try again.', 3000)
@@ -216,7 +231,7 @@ class Movies:
 			if kodi_utils.current_skin() == 'skin.pirate':
 				cm = kodi_utils.pirate_media_menu('movie', tmdb_id, title, not playcount and not unaired, progress)
 			else: cm = self.context_menu(cm)
-			info_tag = listitem.getVideoInfoTag(True)
+			info_tag = listitem.getVideoInfoTag()
 			info_tag.setMediaType('movie'), info_tag.setTitle(title), info_tag.setOriginalTitle(meta_get('original_title')), info_tag.setGenres(meta_get('genre'))
 			info_tag.setDuration(duration), info_tag.setPlaycount(playcount), info_tag.setPlot(meta_get('plot'))
 			info_tag.setUniqueIDs({'imdb': imdb_id, 'tmdb': str_tmdb_id}), info_tag.setIMDBNumber(imdb_id), info_tag.setPremiered(premiered)
@@ -281,6 +296,9 @@ class Movies:
 		return [i[1] for i in context_menu_items]
 
 	def paginate_list(self, data, page_no):
+		if kodi_utils.browse_pages():
+			from modules.browse_pages import local
+			return local(data, page_no, 'movies', self.is_external or self.params_get('widget_origin') == 'true')
 		if settings.paginate(self.is_external):
 			limit = settings.page_limit(self.is_external)
 			data, total_pages = paginate_list(data, page_no, limit, self.paginate_start)

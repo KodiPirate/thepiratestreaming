@@ -24,8 +24,9 @@ def rd_cloud():
 				listitem = kodi_utils.make_listitem()
 				listitem.setLabel(display)
 				listitem.addContextMenuItems(cm)
-				listitem.setArt({'icon': icon, 'poster': icon, 'thumb': icon, 'fanart': fanart, 'banner': icon})
-				info_tag = listitem.getVideoInfoTag(True)
+				art = 'DefaultFolder.png'
+				listitem.setArt({'icon': art, 'thumb': art, 'fanart': fanart})
+				info_tag = listitem.getVideoInfoTag()
 				info_tag.setPlot(' ')
 				yield (url, listitem, True)
 			except: pass
@@ -61,8 +62,9 @@ def rd_downloads():
 				listitem = kodi_utils.make_listitem()
 				listitem.setLabel(display)
 				listitem.addContextMenuItems(cm)
-				listitem.setArt({'icon': icon, 'poster': icon, 'thumb': icon, 'fanart': fanart, 'banner': icon})
-				info_tag = listitem.getVideoInfoTag(True)
+				art = 'DefaultFolder.png'
+				listitem.setArt({'icon': art, 'thumb': art, 'fanart': fanart})
+				info_tag = listitem.getVideoInfoTag()
 				info_tag.setPlot(' ')
 				yield (url, listitem, True)
 			except: pass
@@ -94,8 +96,9 @@ def browse_rd_cloud(folder_id):
 				listitem = kodi_utils.make_listitem()
 				listitem.setLabel(display)
 				listitem.addContextMenuItems(cm)
-				listitem.setArt({'icon': icon, 'poster': icon, 'thumb': icon, 'fanart': fanart, 'banner': icon})
-				info_tag = listitem.getVideoInfoTag(True)
+				art = 'DefaultVideo.png'
+				listitem.setArt({'icon': art, 'thumb': art, 'fanart': fanart})
+				info_tag = listitem.getVideoInfoTag()
 				info_tag.setPlot(' ')
 				yield (url, listitem, False)
 			except: pass

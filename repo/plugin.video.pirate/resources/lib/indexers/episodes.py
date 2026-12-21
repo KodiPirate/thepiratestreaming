@@ -66,7 +66,7 @@ def build_episode_list(params):
 						try: cm = sorted([i for i in cm if i[0] in cm_sort_order], key=lambda k: cm_sort_order[k[0]])
 						except: pass
 					cm = [i[1] for i in cm]
-				info_tag = listitem.getVideoInfoTag(True)
+				info_tag = listitem.getVideoInfoTag()
 				info_tag.setMediaType('episode'), info_tag.setTitle(display), info_tag.setOriginalTitle(orig_title), info_tag.setTvShowTitle(title), info_tag.setGenres(genre)
 				info_tag.setPlaycount(playcount), info_tag.setSeason(season), info_tag.setEpisode(episode), info_tag.setPlot(plot)
 				info_tag.setDuration(duration), info_tag.setIMDBNumber(imdb_id), info_tag.setUniqueIDs({'imdb': imdb_id, 'tmdb': str(tmdb_id), 'tvdb': str(tvdb_id)})
@@ -269,7 +269,7 @@ def build_single_episode(list_type, params={}):
 					try: cm = sorted([i for i in cm if i[0] in cm_sort_order], key=lambda k: cm_sort_order[k[0]])
 					except: pass
 				cm = [i[1] for i in cm]
-			info_tag = listitem.getVideoInfoTag(True)
+			info_tag = listitem.getVideoInfoTag()
 			info_tag.setMediaType('episode'), info_tag.setOriginalTitle(orig_title), info_tag.setTvShowTitle(title), info_tag.setTitle(display), info_tag.setGenres(genre)
 			info_tag.setPlaycount(playcount), info_tag.setSeason(season), info_tag.setEpisode(episode), info_tag.setPlot(plot), info_tag.setFirstAired(premiered)
 			info_tag.setDuration(duration), info_tag.setIMDBNumber(imdb_id), info_tag.setUniqueIDs({'imdb': imdb_id, 'tmdb': str(tmdb_id), 'tvdb': str(tvdb_id)})
@@ -294,7 +294,7 @@ def build_single_episode(list_type, params={}):
 		except: pass
 	kodi_actor, make_listitem, build_url = kodi_utils.kodi_actor(), kodi_utils.make_listitem, kodi_utils.build_url
 	poster_empty, fanart_empty = kodi_utils.get_icon('box_office'), kodi_utils.addon_fanart()
-	handle, is_external = int(sys.argv[1]), kodi_utils.external()
+	handle, is_external = int(sys.argv[1]), kodi_utils.external(params)
 	is_anime_list = 'is_anime_list' in params
 	if not is_anime_list and settings.include_anime_tvshow(): is_anime_list = None
 	item_list, airing_today, return_results = [], [], False
@@ -379,8 +379,15 @@ def build_single_episode(list_type, params={}):
 										key=lambda i: i['first_aired'])
 				item_list = [i for i in item_list if not i in airing_today]
 				item_list = airing_today + item_list
+	paged = params.get('mode') in ('build_next_episode', 'build_in_progress_episode') and kodi_utils.browse_pages()
+	if paged:
+		from modules.browse_pages import local
+		page = int(params.get('new_page', 1))
+		item_list, total = local(item_list, page, 'episodes', is_external or params.get('widget_origin') == 'true')
 	kodi_utils.add_items(handle, [i['list_items'] for i in item_list])
+	if paged and item_list and total > 1:
+		kodi_utils.media_pages(handle, params, page, total, page < total, is_external, False, 'episodes')
 	kodi_utils.set_content(handle, 'episodes')
 	kodi_utils.set_category(handle, _get_category_name())
 	kodi_utils.end_directory(handle, cacheToDisc=False)
-	kodi_utils.set_view_mode('view.episodes_single', 'episodes', is_external)
+	if not params.get('pirate_page'): kodi_utils.set_view_mode('view.episodes_single', 'episodes', is_external)

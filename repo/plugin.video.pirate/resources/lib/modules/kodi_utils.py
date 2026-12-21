@@ -149,13 +149,60 @@ def add_dir(handle, url_params, list_name, icon_image='folder', fanart_image=Non
 		return
 	fanart = fanart_image or get_addon_fanart()
 	icon = get_icon(icon_image)
+	page_label = url_params.pop('page_label', '')
 	url = build_url(url_params)
 	listitem = make_listitem()
 	listitem.setLabel(list_name)
-	listitem.setArt({'icon': icon, 'poster': icon, 'thumb': icon, 'fanart': fanart, 'banner': fanart})
-	info_tag = listitem.getVideoInfoTag(True)
-	info_tag.setPlot(' ')
+	if icon_image == 'nextpage':
+		listitem.setProperty('Pirate.Pagination', 'true')
+		if url_params.get('pirate_page') == 'true':
+			icon = fanart = 'special://skin/media/pirate-depth/spotlight-well.png'
+			listitem.setLabel('Next Page')
+			listitem.setProperty('Pirate.PageTarget', page_label or 'Page %s' % url_params['new_page'])
+		listitem.setArt({'icon': icon, 'poster': icon, 'thumb': icon, 'landscape': fanart})
+	else:
+		listitem.setArt({'icon': icon, 'poster': icon, 'thumb': icon, 'fanart': fanart, 'banner': fanart})
+		listitem.getVideoInfoTag().setPlot(' ')
 	add_item(handle, url, listitem, isFolder)
+
+def browse_pages():
+	# The first page opened from a service or category has no page argument.
+	return current_skin() == 'skin.pirate'
+
+def media_pages(handle, params, page, total, has_next, external_list, hidden, content):
+	# A widget needs a folder to enter Videos. In Videos the page controls
+	# belong to the directory, never to the playable list or its sort order.
+	pirate = browse_pages() and content in ('movies', 'tvshows', 'episodes', 'providers')
+	args = {k: v for k, v in params.items() if v is not None}
+	if pirate:
+		args['pirate_page'] = 'true'
+		if external_list and 'pirate_page' not in params: args['widget_origin'] = 'true'
+	if pirate and (not external_list or params.get('pirate_page') == 'true'):
+		current = int(page)
+		label = 'Page %d' % current
+		if total: label += ' of %d' % total
+		xbmcplugin.setProperty(handle, 'Pirate.Page', label)
+		xbmcplugin.setProperty(handle, 'Pirate.Kind', content)
+		if params.get('pirate_widget'):
+			xbmcplugin.setProperty(handle, 'Pirate.WidgetName', params['pirate_widget'])
+		if params.get('service_query'):
+			# Kodi keys saved focus by directory URL, including option order.
+			from urllib.parse import parse_qsl
+			parent = dict(parse_qsl(params['service_query'], keep_blank_values=True))
+			if parent.get('mode') == 'navigator.providers':
+				xbmcplugin.setProperty(handle, 'Pirate.Parent', build_url(parent))
+		# For widget listings the first slice belongs to the originating row.
+		# Standalone catalogs (including a service's titles) have a real page 1.
+		if current == 2 and params.get('widget_origin') == 'true':
+			xbmcplugin.setProperty(handle, 'Pirate.PreviousWidget', 'true')
+		elif current > 1:
+			xbmcplugin.setProperty(handle, 'Pirate.Previous', build_url(dict(args, new_page=current - 1)))
+		if has_next:
+			xbmcplugin.setProperty(handle, 'Pirate.Next', build_url(dict(args, new_page=current + 1)))
+	elif has_next and not hidden:
+		args['new_page'] = int(page) + 1
+		if pirate and total: args['page_label'] = 'Page %d of %d' % (args['new_page'], total)
+		add_dir(handle, args, 'Next Page (%s) >>' % args['new_page'], 'nextpage', get_icon('nextpage_landscape'))
 
 def make_listitem():
 	return xbmcgui.ListItem(offscreen=True)
@@ -371,7 +418,11 @@ def close_all_dialog():
 def run_addon(addon='plugin.video.pirate', block=False):
 	return execute_builtin('RunAddon(%s)' % addon, block)
 
-def external():
+def external(params=None):
+	# The focused container may belong to a different request while widgets load.
+	if isinstance(params, dict):
+		if params.get('pirate_page') == 'true': return False
+		if params.get('pirate_widget'): return True
 	plugin_name = get_infolabel('Container.PluginName').strip().lower()
 	folder_path = get_infolabel('Container.FolderPath').strip().lower()
 	is_pirate = ('plugin.video.pirate' in plugin_name or plugin_name == 'the pirate streaming'
@@ -469,9 +520,9 @@ def jsonrpc_get_system_setting(setting_id, setting_value=''):
 	except: result = setting_value
 	return result
 
-def open_settings():
+def open_settings(provider=None):
 	from windows.base_window import open_window
-	open_window(('windows.settings_manager', 'SettingsManager'), 'settings_manager.xml')
+	open_window(('windows.settings_manager', 'SettingsManager'), 'settings_manager.xml', provider=provider)
 
 def external_scraper_settings():
 	try:

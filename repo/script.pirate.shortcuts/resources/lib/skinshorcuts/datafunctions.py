@@ -182,11 +182,14 @@ class DataFunctions:
                     log("Failed attempt to load file %s" % path)
                     continue
 
-            # Filter the retired default in memory, including existing profiles.
+            # Filter retired main menu entries in memory, including existing profiles.
             # Keep the saved file and all unrelated custom shortcuts intact.
             if tree is not None and group == "mainmenu" and SKIN_DIR == "skin.pirate":
                 for shortcut in list(tree.getroot()):
-                    if shortcut.findtext("defaultID") == "mystars":
+                    action = shortcut.findtext("action", "")
+                    cloud_services = ("plugin://plugin.video.pirate/" in action and
+                                      re.search(r"[?&]mode=navigator\.premium(?:[&\",)]|$)", action))
+                    if shortcut.findtext("defaultID") == "mystars" or cloud_services:
                         tree.getroot().remove(shortcut)
 
             if tree is not None and process_shortcuts:

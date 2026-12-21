@@ -119,8 +119,7 @@
                 <right>15</right>
                 <bottom>9</bottom>
                 <height>57</height>
-                <include condition="Skin.HasSetting(ThumbsLabelAlignmentCenter)">align_center</include>
-                <align>left</align>
+                <align>center</align>
                 <aligny>center</aligny>
                 <label>$VAR[ThumbListDetailsSquare]</label>
                 <font>postertagsmall</font>
@@ -133,8 +132,7 @@
                 <right>15</right>
                 <bottom>9</bottom>
                 <height>57</height>
-                <include condition="Skin.HasSetting(ThumbsLabelAlignmentCenter)">align_center</include>
-                <align>left</align>
+                <align>center</align>
                 <aligny>center</aligny>
                 <label>$VAR[ThumbListDetailsSquare]</label>
                 <font>postertagsmall</font>
@@ -162,8 +160,7 @@
                 <right>15</right>
                 <bottom>10</bottom>
                 <height>57</height>
-                <include condition="Skin.HasSetting(ThumbsLabelAlignmentCenter)">align_center</include>
-                <align>left</align>
+                <align>center</align>
                 <aligny>center</aligny>
                 <label>$VAR[ThumbListDetailsSquare]</label>
                 <font>Reg21</font>
@@ -190,8 +187,7 @@
                 <right>15</right>
                 <bottom>10</bottom>
                 <height>57</height>
-                <include condition="Skin.HasSetting(ThumbsLabelAlignmentCenter)">align_center</include>
-                <align>left</align>
+                <align>center</align>
                 <aligny>center</aligny>
                 <label>$VAR[ThumbListDetailsSquare]</label>
                 <font>Reg21</font>

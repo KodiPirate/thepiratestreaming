@@ -11,7 +11,7 @@ class Navigator:
 		self.params_get = self.params.get
 		self.category_name = self.params_get('name', 'The Pirate')
 		self.list_name = self.params_get('action', 'RootList')
-		self.is_external = k.external()
+		self.is_external = k.external(params)
 		self.make_listitem = k.make_listitem
 		self.build_url = k.build_url
 		self.add_item = k.add_item
@@ -40,7 +40,7 @@ class Navigator:
 					listitem = self.make_listitem()
 					listitem.setLabel(item.get('name', ''))
 					listitem.setArt({'icon': icon, 'poster': icon, 'thumb': icon, 'fanart': self.fanart, 'banner': icon, 'landscape': icon})
-					info_tag = listitem.getVideoInfoTag(True)
+					info_tag = listitem.getVideoInfoTag()
 					info_tag.setPlot(' ')
 					if not self.is_external: listitem.addContextMenuItems(cm_items)
 					yield ((url, listitem, True), count)
@@ -57,42 +57,13 @@ class Navigator:
 		self.end_directory()
 
 	def premium(self):
-		if s.authorized_debrid_check('rd'): self.add({'mode': 'navigator.real_debrid'}, 'Real Debrid', 'realdebrid')
-		if s.authorized_debrid_check('pm'): self.add({'mode': 'navigator.premiumize'}, 'Premiumize', 'premiumize')
-		if s.authorized_debrid_check('ad'): self.add({'mode': 'navigator.alldebrid'}, 'All Debrid', 'alldebrid')
-		if s.authorized_debrid_check('tb'): self.add({'mode': 'navigator.torbox'}, 'TorBox', 'torbox')
-		if s.easynews_authorized(): self.add({'mode': 'navigator.easynews'}, 'Easynews', 'easynews')
-		self.end_directory()
+		# Saved shortcuts may still point at the old provider directories.
+		handle = int(sys.argv[1])
+		if handle >= 0: k.end_directory(handle, succeeded=False)
+		provider = self.params_get('mode', '').split('.')[-1]
+		k.open_settings({'real_debrid': 'rd', 'alldebrid': 'ad', 'premiumize': 'pm', 'torbox': 'tb', 'easynews': 'easynews'}.get(provider))
 
-	def easynews(self):
-		self.add({'mode': 'navigator.search_history', 'action': 'easynews_video'}, 'Search Videos', 'search')
-		self.add({'mode': 'navigator.search_history', 'action': 'easynews_image'}, 'Search Images', 'search')
-		self.add({'mode': 'easynews.account_info', 'isFolder': 'false'}, 'Account Info', 'easynews')
-		self.end_directory()
-
-	def real_debrid(self):
-		self.add({'mode': 'real_debrid.rd_cloud'}, 'Cloud Storage', 'realdebrid')
-		self.add({'mode': 'real_debrid.rd_downloads'}, 'History', 'realdebrid')
-		self.add({'mode': 'real_debrid.rd_account_info', 'isFolder': 'false'}, 'Account Info', 'realdebrid')
-		self.end_directory()
-
-	def premiumize(self):
-		self.add({'mode': 'premiumize.pm_cloud'}, 'Cloud Storage', 'premiumize')
-		self.add({'mode': 'premiumize.pm_transfers'}, 'History', 'premiumize')
-		self.add({'mode': 'premiumize.pm_account_info', 'isFolder': 'false'}, 'Account Info', 'premiumize')
-		self.end_directory()
-
-	def alldebrid(self):
-		self.add({'mode': 'alldebrid.ad_cloud'}, 'Cloud Storage', 'alldebrid')
-		self.add({'mode': 'alldebrid.ad_downloads'}, 'History', 'alldebrid')
-		self.add({'mode': 'alldebrid.ad_saved_links'}, 'Saved Links', 'alldebrid')
-		self.add({'mode': 'alldebrid.ad_account_info', 'isFolder': 'false'}, 'Account Info', 'alldebrid')
-		self.end_directory()
-
-	def torbox(self):
-		self.add({'mode': 'torbox.tb_cloud'}, 'Cloud Storage', 'torbox')
-		self.add({'mode': 'torbox.tb_account_info', 'isFolder': 'false'}, 'Account Info', 'torbox')
-		self.end_directory()
+	easynews = real_debrid = premiumize = alldebrid = torbox = premium
 
 	def favorites(self):
 		self.add({'mode': 'build_movie_list', 'action': 'favorites_movies', 'name': 'Movies'}, 'Movies', 'movies')
@@ -348,7 +319,7 @@ class Navigator:
 
 	def providers(self):
 		menu_type = self.params_get('menu_type')
-		tmdb_img = 'https://image.tmdb.org/t/p/original/%s'
+		from modules.meta_lists import streaming_services
 		if menu_type == 'movie':
 			from modules.meta_lists import watch_providers_movies as function
 			mode, action = 'build_movie_list', 'tmdb_movies_providers'
@@ -357,7 +328,21 @@ class Navigator:
 			mode = 'build_tvshow_list'
 			if menu_type == 'tvshow': action = 'tmdb_tv_providers'
 			else: action = 'tmdb_anime_providers'
-		for i in function(): self.add({'mode': mode, 'action': action, 'key_id': i['id'], 'name': i['name']}, i['name'], tmdb_img % i['logo'], original_image=True)
+		items = function()
+		if menu_type in ('movie', 'tvshow'): items = streaming_services(items)
+		if k.browse_pages():
+			from modules.browse_pages import local
+			page = int(self.params_get('new_page', 1))
+			items, total = local(items, page, 'providers', self.is_external or self.params_get('widget_origin') == 'true')
+		else: total = 1
+		for i in items:
+			target = {'mode': mode, 'action': action, 'key_id': i.get('provider_ids') or i['id'], 'name': i['name']}
+			if self.params_get('pirate_page') == 'true':
+				target['service_query'] = sys.argv[2][1:]
+			icon = i['logo'] if 'provider_ids' in i else 'https://image.tmdb.org/t/p/original/' + i['logo'].lstrip('/')
+			self.add(target, i['name'], icon, original_image=True)
+		if items and total > 1:
+			k.media_pages(int(sys.argv[1]), self.params, page, total, page < total, self.is_external, False, 'providers')
 		self.end_directory()
 
 	def genres(self):
@@ -418,7 +403,7 @@ class Navigator:
 		for item in results:
 			name = item['name'].upper()
 			self.add({'mode': mode, 'action': action, 'key_id': item['id'], 'iconImage': 'tmdb', 'category_name': name}, name, iconImage='tmdb')
-		if data['total_pages'] > page_no:
+		if results and data['total_pages'] > page_no:
 			new_page = {'mode': 'navigator.keyword_results', 'key_id': key_id, 'category_name': self.category_name, 'new_page': str(data['page'] + 1)}
 			if media_type: new_page['media_type'] = media_type
 			self.add(new_page, 'Next Page (%s) >>' % new_page['new_page'], 'nextpage', False)
@@ -577,8 +562,10 @@ class Navigator:
 		url = self.build_url(url_params)
 		listitem = self.make_listitem()
 		listitem.setLabel(list_name)
+		if self.params_get('mode') == 'navigator.providers':
+			listitem.setProperty('Pirate.Service', 'true')
 		listitem.setArt({'icon': icon, 'poster': icon, 'thumb': icon, 'fanart': self.fanart, 'banner': icon, 'landscape': icon})
-		info_tag = listitem.getVideoInfoTag(True)
+		info_tag = listitem.getVideoInfoTag()
 		info_tag.setPlot(' ')
 		if not self.is_external:
 			if isFolder:
