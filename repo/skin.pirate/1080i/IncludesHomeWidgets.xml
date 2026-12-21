@@ -224,6 +224,7 @@
          <include condition="Skin.HasSetting(EnableSnowAnimation)">SnowAnimation</include>
     </include>
 
+    <!-- Kodi can restore the row after choosing its layout. Check focus on the border itself. -->
     <!-- Poster Layout -->
     <include name="widget_layout_poster">
         <height>$PARAM[height]</height>
@@ -249,7 +250,7 @@
                 </control>
             </control>
         </itemlayout>
-        <focusedlayout height="339" width="254" condition="Control.HasFocus($PARAM[widgetid])">
+        <focusedlayout height="339" width="254">
             <control type="group">
                 <include content="left" condition="![Window.IsActive(Home) | Window.IsActive(1110) | Window.IsActive(1111)]">
                     <param name="left" value="bingie_no_circular_posx"/>
@@ -257,6 +258,7 @@
                 <left>7</left><width>240</width>
                 <height>340</height>
                 <control type="image">
+                    <visible>Control.HasFocus($PARAM[widgetid])</visible>
                     <visible>Window.IsActive(Home) | Window.IsActive(1110) | Window.IsActive(1111) | ![Skin.HasSetting(EnableFixedFrameWidgets) + $EXP[IsBingieHubsActive]] | Window.IsActive(1114)</visible>
                     <include>PosterThumbFO_DefsBingie</include>
                     <include>thumbsborder_focused</include>
@@ -275,32 +277,6 @@
                     </include>
                 </control>
                 <include content="HiddenWidgetButton">
-                    <param name="widgetstyle" value="poster"/>
-                    <param name="widgetid" value="$PARAM[widgetid]"/>
-                </include>
-            </control>
-        </focusedlayout>
-		<focusedlayout height="339" width="254" condition="!Control.HasFocus($PARAM[widgetid])">
-            <control type="group">
-                <include content="left" condition="![Window.IsActive(Home) | Window.IsActive(1110) | Window.IsActive(1111)]">
-                    <param name="left" value="bingie_no_circular_posx"/>
-                </include>
-                <left>7</left><width>240</width>
-                <height>340</height>
-                <include>PosterPanelBingieLayout</include>
-                <include content="PiratePageTile">
-                    <param name="width" value="224" /><param name="height" value="324" />
-                </include>
-				<include>PosterTagOverlayBingieNoOverride</include>
-                <control type="group">
-                    <description>widget label overlay</description>
-                    <include>PosterTagOverlayBingie</include>
-					<include condition="Window.IsActive(1117)">WidgetTagOverlayDefault</include>
-                    <include content="$PARAM[widgetTags]">
-                        <param name="prefix" value="Poster"/>
-                    </include>
-                </control>
-				<include content="HiddenWidgetButton">
                     <param name="widgetstyle" value="poster"/>
                     <param name="widgetid" value="$PARAM[widgetid]"/>
                 </include>
@@ -337,37 +313,7 @@
 			</control>
             </control>
         </itemlayout>
-        <focusedlayout height="339" width="304" condition="!Control.HasFocus($PARAM[widgetid])">
-            <control type="group">
-                <include content="left" condition="![Window.IsActive(Home) | Window.IsActive(1110) | Window.IsActive(1111)]">
-                    <param name="left" value="bingie_no_circular_posx"/>
-                </include>
-                <left>12</left><width>280</width>
-                <height>280</height>
-                <include>SquarePosterPanelBingieLayout</include>
-                <include content="PiratePageTile">
-                    <param name="width" value="264" /><param name="height" value="264" />
-                </include>
-			<control type="label">
-				<!--Label-->
-				<left>8</left>
-				<right>8</right>
-				<bottom>-47</bottom>
-				<height>61</height>
-				<align>center</align>
-				<aligny>center</aligny>
-				<visible>!$EXP[PiratePagination]</visible>
-                <label>[B]$VAR[SquareListDetails][/B]</label>
-				<font>Reg23</font>
-				<textcolor>$INFO[Skin.String(TagOverlaysTextColor)]</textcolor>
-			</control>
-            </control>
-			<include content="HiddenWidgetButton">
-                <param name="widgetstyle" value="square"/>
-                <param name="widgetid" value="$PARAM[widgetid]"/>
-            </include>
-        </focusedlayout>
-		<focusedlayout height="339" width="304" condition="Control.HasFocus($PARAM[widgetid])">
+        <focusedlayout height="339" width="304">
             <control type="group">
                 <include content="left" condition="![Window.IsActive(Home) | Window.IsActive(1110) | Window.IsActive(1111)]">
                     <param name="left" value="bingie_no_circular_posx"/>
@@ -375,6 +321,7 @@
                 <left>12</left><width>280</width>
                 <height>280</height>
 				<control type="image">
+					<visible>Control.HasFocus($PARAM[widgetid])</visible>
 					<visible>Window.IsActive(Home) | Window.IsActive(1110) | Window.IsActive(1111) | ![Skin.HasSetting(EnableFixedFrameWidgets) + $EXP[IsBingieHubsActive]] | Window.IsActive(1114)</visible>
 					<include>SquareThumbFO</include>
 					<include>thumbsborder_focused</include>
@@ -476,7 +423,7 @@
             </control>			
             </control>
         </itemlayout>
-        <focusedlayout width="508" height="339" condition="Control.HasFocus($PARAM[widgetid])">
+        <focusedlayout width="508" height="339">
             <control type="group">
                 <include content="left" condition="![Window.IsActive(Home) | Window.IsActive(1110) | Window.IsActive(1111)]">
                     <param name="left" value="bingie_no_circular_posx"/>
@@ -484,6 +431,7 @@
                 <left>44</left><width>419</width>
                 <height>242</height>
                 <control type="image">
+                    <visible>Control.HasFocus($PARAM[widgetid])</visible>
                     <visible>Window.IsActive(Home) | Window.IsActive(1110) | Window.IsActive(1111) | ![Skin.HasSetting(EnableFixedFrameWidgets) + $EXP[IsBingieHubsActive]] | Window.IsActive(1114)</visible>
                     <include>ThumbsFO_DefsBingie</include>
                     <include>thumbsborder_focused</include>
@@ -550,78 +498,6 @@
 				<visible>!String.IsEqual(ListItem.Label,..)</visible>
 				<visible>!String.Contains(ListItem.Label,$LOCALIZE[33078])</visible>
 			<visible>[String.IsEqual(ListItem.DBTYPE,episode) | String.IsEqual(ListItem.Property(DBTYPE),episode)] + !String.IsEmpty(ListItem.Episode)</visible>
-            </control>			
-            </control>
-        </focusedlayout>
-		<focusedlayout width="508" height="339" condition="!Control.HasFocus($PARAM[widgetid])">
-            <control type="group">
-                <include content="left" condition="![Window.IsActive(Home) | Window.IsActive(1110) | Window.IsActive(1111)]">
-                    <param name="left" value="bingie_no_circular_posx"/>
-                </include>
-                <left>44</left><width>419</width>
-                <height>242</height>
-                <include>ThumbsViewItemBingieLayout</include>
-                <include content="PiratePageTile">
-                    <param name="width" value="403" /><param name="height" value="226" />
-                </include>
-			<control type="image">
-				<!-- fallback logo image -->
-				<height>242</height>
-				<bottom>-68</bottom>
-				<left>0</left>
-				<bordersize>82</bordersize>
-				<texture background="true">$VAR[ClearLogoFallback]</texture>
-				<aspectratio scalediffuse="false" align="center" aligny="center">keep</aspectratio>
-				<visible>String.IsEmpty(Listitem.Art(landscape)) + String.IsEmpty(ListItem.Property(landscape)) + !String.IsEqual(ListItem.DBTYPE,episode) + !String.IsEqual(ListItem.Property(DBTYPE),episode) + !Container.Content(episodes) + !String.IsEqual(ListItem.DBTYPE,season) + !String.IsEqual(ListItem.Property(DBTYPE),season)</visible>
-				<visible>String.IsEmpty(ListItem.Property(defaultID))</visible>
-			</control>
-			<control type="label">
-				<height>240</height>
-				<align>center</align>
-				<aligny>center</aligny>
-				<font>Bold43</font> 
-				<textwidth>380</textwidth>
-				<textcolor>$INFO[Skin.String(BingiePrimaryTextColor)]</textcolor>
-				<label>$INFO[ListItem.Label]</label>
-				<visible>Window.IsActive(1116)</visible>
-			</control>
-				<include content="HiddenWidgetButton">
-                    <param name="widgetstyle" value="landscape"/>
-                    <param name="widgetid" value="$PARAM[widgetid]"/>
-                </include>
-			<control type="label">
-				<!--Label-->
-				<left>8</left>
-				<right>8</right>
-				<bottom>-47</bottom>
-				<height>61</height>
-				<align>center</align>
-				<aligny>center</aligny>
-				<visible>!$EXP[PiratePagination]</visible>
-                <label>[B]$VAR[ThumbListDetails_2][/B]</label>
-				<font>Reg26</font>
-				<textcolor>$INFO[Skin.String(TagOverlaysTextColor)]</textcolor>
-				<visible>!Window.IsActive(1116)</visible>
-			<scroll>false</scroll>
-            </control>
-			<control type="label">
-				<!--Label-->
-				<left>8</left>
-				<right>8</right>
-				<bottom>-81</bottom>
-				<height>61</height>
-				
-				<align>center</align>
-				<aligny>center</aligny>
-				<label>$INFO[ListItem.Season,S,: ]$INFO[ListItem.Episode,E,]</label>
-				<font>Reg22</font>
-				<textcolor>$INFO[Skin.String(TagOverlaysTextColor)]</textcolor>
-				<animation effect="fade" start="0" end="70" time="0" condition="true">Conditional</animation>
-				<visible>!Window.IsActive(1116)</visible>
-				<visible>!String.IsEqual(ListItem.Label,..)</visible>
-				<visible>!String.Contains(ListItem.Label,$LOCALIZE[33078])</visible>
-			<scroll>false</scroll>
-            <visible>[String.IsEqual(ListItem.DBTYPE,episode) | String.IsEqual(ListItem.Property(DBTYPE),episode)] + !String.IsEmpty(ListItem.Episode)</visible>
             </control>			
             </control>
         </focusedlayout>

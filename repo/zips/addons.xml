@@ -320,7 +320,7 @@
         <website>https://github.com/KodiPirate/thepiratestreaming/tree/main/repo/script.pirate.widgets</website>
         <source>https://github.com/KodiPirate/thepiratestreaming/tree/main/repo/script.pirate.widgets</source>
     </extension>
-</addon><addon id="skin.pirate" version="2.2.102.33" name="The Pirate Skin" provider-name="KodiPirate">
+</addon><addon id="skin.pirate" version="2.2.102.34" name="The Pirate Skin" provider-name="KodiPirate">
 	<requires>
 		<import version="5.17.0" addon="xbmc.gui" />
 		<import addon="script.pirate.helper" version="1.1.42" />
@@ -348,7 +348,7 @@
 		<description lang="es_ES">The Pirate Streaming - tu hogar de películas y series favoritas!</description>
 		<description lang="es_AR">The Pirate Streaming - tu hogar de películas y series favoritas!</description>
 		<description lang="es_MX">The Pirate Streaming - tu hogar de películas y series favoritas!</description>
-		<news>Use the Home spotlight on paginated lists. Show whole cards, center labels and return to the original widget from page 2.</news>
+		<news>Restore the selection outline when returning to a widget from a paginated list.</news>
 		<platform>all</platform>
 		<license>GPL v2.0</license>
 		<forum />
