@@ -12,13 +12,11 @@ def get_action():
     for argument in sys.argv[1:]:
         if argument.lower().startswith("action="):
             return argument.split("=", 1)[1].lower()
-    return "cleanup"
+    return "menu"
 
 
-if get_action() == "cleanup":
-    run_manual()
+action = get_action()
+if action in ("menu", "cleanup"):
+    run_manual(direct=action == "cleanup")
 else:
-    xbmc.log(
-        "The Pirate Maintenance: unsupported action %s" % get_action(),
-        xbmc.LOGWARNING,
-    )
+    xbmc.log("The Pirate Maintenance: unsupported action", xbmc.LOGWARNING)

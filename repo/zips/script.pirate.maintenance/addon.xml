@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="script.pirate.maintenance" name="The Pirate Maintenance" version="1.0.9" provider-name="KodiPirate">
+<addon id="script.pirate.maintenance" name="The Pirate Maintenance" version="1.0.10" provider-name="KodiPirate">
     <requires>
         <import addon="xbmc.python" version="3.0.0"/>
         <import addon="xbmc.addon" version="12.0.0"/>
@@ -8,8 +8,8 @@
     <extension point="xbmc.service" library="service.py" start="startup"/>
     <extension point="xbmc.addon.metadata">
         <summary lang="en_GB">Maintenance tools for The Pirate.</summary>
-        <description lang="en_GB">Monitors installer packages and thumbnails. Review storage, clean old cache files, or refresh Pirate artwork. Startup cleanup requires permission.</description>
-        <news>Clarify license notices for upstream code and Pirate contributions.</news>
+        <description lang="en_GB">Review package and artwork storage, remove unused files, or refresh Pirate artwork. Startup cleanup requires permission.</description>
+        <news>Use the same checks for startup and manual cleanup. Verify file removals, report reclaimed space and keep artwork that Kodi still uses.</news>
         <platform>all</platform>
         <license>GPL-3.0-only (original Pirate Maintenance code). Pirate artwork is separately reserved.</license>
         <source>https://github.com/KodiPirate/thepiratestreaming/tree/main/repo/script.pirate.maintenance</source>

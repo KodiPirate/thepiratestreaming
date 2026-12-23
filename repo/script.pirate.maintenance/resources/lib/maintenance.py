@@ -4,9 +4,8 @@
 import json
 import os
 import sqlite3
-import stat
 import time
-from contextlib import closing
+from contextlib import closing, contextmanager
 from urllib.parse import unquote
 import xml.etree.ElementTree as ET
 
@@ -15,76 +14,195 @@ import xbmcaddon
 import xbmcgui
 import xbmcvfs
 
-from resources.lib.housekeeping import DAY, PACKAGE_AGE, has_old_files, measure, prune_old_files
-
+from resources.lib import housekeeping as hk
 
 ADDON_ID = "script.pirate.maintenance"
 ADDON = xbmcaddon.Addon(ADDON_ID)
-TITLE = ADDON.getLocalizedString(32010) or ADDON.getAddonInfo("name")
-LOG_PREFIX = "The Pirate Maintenance"
-
-
-PACKAGES = "special://home/addons/packages"
-THUMBNAILS = "special://thumbnails"
+label = ADDON.getLocalizedString
+TITLE = label(32010) or ADDON.getAddonInfo("name")
 MIB = 1024 * 1024
-CACHE_TASKS = (("temp", "special://temp", DAY, "temp_files", 5),
-               ("temp", "special://home/cache", DAY, "temp_files", 25),
-               ("packages", PACKAGES, PACKAGE_AGE, "package_files", 38))
-
-
-
-def installer_active():
-    # Kodi adds the downloading node to its root while installer jobs exist,
-    # including local ZIP jobs that have no repository list item.
-    folders, _ = xbmcvfs.listdir("addons://")
-    nodes = {name.rstrip("/").rsplit("/", 1)[-1] for name in folders}
-    return "user" not in nodes or "downloading" in nodes
-
-
-def cleanup_is_busy(automatic=False):
-    """Do not start or continue automatic deletion while Kodi needs the files."""
-    try:
-        window = xbmcgui.Window(10000)
-        return bool(
-            xbmc.Player().isPlaying()
-            or xbmc.getCondVisibility(
-                "Window.IsActive(busydialog) | Window.IsActive(busydialognocancel)"
-            )
-            or (automatic and xbmc.getCondVisibility("Window.IsActive(addonbrowser) | Window.IsActive(addoninformation)"))
-            or (automatic and xbmc.getCondVisibility("System.HasActiveModalDialog"))
-            or window.getProperty("fenlight.tvguide_preload_running") == "true"
-            or window.getProperty("fenlight.tvguide_loading")
-            or installer_active()
-        )
-    except Exception:
-        # If Kodi's state cannot be determined, leave its files alone.
-        return True
-
-
-class CleanupCancelled(Exception):
-    pass
+SCAN_INTERVAL = 6 * 3600
+REMINDER_INTERVAL = 7 * hk.DAY
+INSTALLERS = (hk.PACKAGES,)
+ART = (hk.THUMBNAILS,)
+BUSY_PROPERTIES = ("Pirate.Setup.Open", "skinshortcuts-isrunning")
 
 
 def log(message, level=xbmc.LOGINFO):
-    xbmc.log("%s: %s" % (LOG_PREFIX, message), level)
+    xbmc.log("The Pirate Maintenance: %s" % message, level)
 
 
-def _new_result():
-    return {
-        "temp_files": 0,
-        "package_files": 0,
-        "artwork_entries": 0,
-        "bytes_freed": 0,
-        "errors": [],
-        "cancelled": False,
-    }
+def notify(message, heading=TITLE):
+    xbmcgui.Dialog().notification(heading, message, ADDON.getAddonInfo("icon"), 7000, False)
+
+
+def timestamp(key):
+    try:
+        value = int(ADDON.getSetting(key))
+        return value if 0 < value <= time.time() else 0
+    except (TypeError, ValueError):
+        return 0
+
+
+def _remember(key):
+    value = str(int(time.time()))
+    ADDON.setSetting(key, value)
+    if ADDON.getSetting(key) != value:
+        log("Could not save " + key, xbmc.LOGWARNING)
+
+
+def _last_success(report):
+    at = report.last_success
+    return label(32016) % time.strftime("%Y-%m-%d %H:%M", time.localtime(at)) if at else label(32017)
+
+
+def _format_size(byte_count):
+    if byte_count < 1024:
+        return "%d B" % byte_count
+    size = byte_count / 1024.0
+    for unit in ("KiB", "MiB", "GiB"):
+        if size < 1024 or unit == "GiB":
+            return "%.1f %s" % (size, unit)
+        size /= 1024
 
 
 def _translate(path):
     try:
         return xbmcvfs.translatePath(path)
-    except Exception:
-        return path
+    except Exception as exc:
+        raise ValueError("Kodi path unavailable") from exc
+
+
+@contextmanager
+def _exclusive(report):
+    """Share a process-safe lock between the service and RunScript interpreters."""
+    profile = hk.base(_translate, "profile")
+    for folder in ("addon_data", ADDON_ID):
+        profile = os.path.join(profile, folder)
+        try:
+            os.mkdir(profile)
+        except FileExistsError:
+            pass
+        hk.directory(profile)
+    path = os.path.join(profile, "cleanup-lock.sqlite")
+    if os.path.lexists(path) and not hk.regular(os.lstat(path)):
+        raise ValueError("Unsafe maintenance lock")
+    with closing(sqlite3.connect(path, timeout=0)) as lock:
+        try:
+            lock.execute("BEGIN IMMEDIATE")
+        except sqlite3.OperationalError as exc:
+            if "locked" in str(exc).lower():
+                raise hk.Interrupted(32018) from exc
+            raise
+        # Kodi can divert setSetting to an open settings dialog, where Back
+        # discards the change. Keep the receipt in our existing private lock.
+        lock.execute("CREATE TABLE IF NOT EXISTS cleanup (id INTEGER PRIMARY KEY, completed INTEGER)")
+        row = lock.execute("SELECT completed FROM cleanup WHERE id=1").fetchone()
+        report.last_success = row[0] if row else 0
+        yield
+        if report.complete and report.removed:
+            at = int(time.time())
+            lock.execute("INSERT OR REPLACE INTO cleanup VALUES (1, ?)", (at,))
+            report.last_success = at
+        lock.commit()
+
+
+def installer_active():
+    # This node includes local ZIP jobs, even when no progress dialog is visible.
+    folders, _ = xbmcvfs.listdir("addons://")
+    nodes = {name.rstrip("/").rsplit("/", 1)[-1] for name in folders}
+    if "user" not in nodes:
+        raise hk.Interrupted(32019)
+    return "downloading" in nodes
+
+
+class Guard:
+    def __init__(self, monitor, automatic=False):
+        self.monitor = monitor
+        self.automatic = automatic
+        self.wait_idle = automatic
+        self.player = xbmc.Player()
+        self.home = xbmcgui.Window(10000)
+        self.progress = None
+        self.next_check = 0.0
+        self.next_installer_check = 0.0
+        self.next_yield = time.monotonic() + 0.1
+
+    def _active(self, key):
+        return self.home.getProperty(key).lower() not in ("", "false", "0")
+
+    def _wait_for_guide(self):
+        if self._active("fenlight.tvguide_loading"):
+            raise hk.Interrupted(32052)
+        # Preloading runs in short bursts. A manual request may land between
+        # batches or just as one begins. Never wait with a background service.
+        if not self._active("fenlight.tvguide_preload_running"):
+            return
+        if self.automatic or not self.progress:
+            raise hk.Interrupted(32052)
+        self.progress.update(0, label(32053))
+        for _ in range(25):
+            if self.monitor.waitForAbort(0.2) or self.progress.iscanceled():
+                raise hk.Interrupted(32015)
+            if not self._active("fenlight.tvguide_preload_running"):
+                if self._active("fenlight.tvguide_loading"):
+                    break
+                self.next_installer_check = 0.0
+                self.progress.update(0, label(32021))
+                return
+        raise hk.Interrupted(32052)
+
+    def check(self, force=False, installer=False):
+        # Sample Kodi while inventorying. Always recheck before a deletion.
+        now = time.monotonic()
+        if now >= self.next_yield:
+            self.next_yield = now + 0.1
+            if self.monitor.waitForAbort(0.005):
+                raise hk.Interrupted(32015)
+        if not force and now < self.next_check:
+            return
+        self.next_check = now + 0.25
+        if self.monitor.abortRequested() or (self.progress and self.progress.iscanceled()):
+            raise hk.Interrupted(32015)
+        visible = xbmc.getCondVisibility
+        try:
+            self._wait_for_guide()
+            if self.player.isPlaying():
+                raise hk.Interrupted(32054)
+            if (visible("Window.IsActive(busydialog) | Window.IsActive(busydialognocancel) | "
+                        "Window.IsVisible(extendedprogressdialog) | Library.IsScanningVideo | Library.IsScanningMusic")
+                    or (self.automatic and visible(
+                        "System.HasActiveModalDialog | Window.IsActive(addonbrowser) | Window.IsActive(addoninformation)"))
+                    or (self.wait_idle and xbmc.getGlobalIdleTime() < 10)
+                    or any(self._active(k) for k in BUSY_PROPERTIES)):
+                raise hk.Interrupted(32013)
+            # The add-ons root builds a repository listing. Always check it
+            # before touching an installer, otherwise sample at most once a second.
+            if installer or now >= self.next_installer_check:
+                self.next_installer_check = now + 1.0
+                if installer_active():
+                    raise hk.Interrupted(32055)
+            if self.monitor.abortRequested() or (self.progress and self.progress.iscanceled()):
+                raise hk.Interrupted(32015)
+        except hk.Interrupted:
+            raise
+        except Exception as exc:
+            raise hk.Interrupted(32019) from exc
+
+    def before_remove(self, index, total, kind=None):
+        self.check(True, installer=kind in (hk.PACKAGES, hk.DOWNLOADS) or index == 0)
+        if self.progress:
+            self.progress.update(index * 100 // total, label(32022) % (index + 1, total))
+
+    @contextmanager
+    def show_progress(self, message):
+        self.progress = xbmcgui.DialogProgress()
+        try:
+            self.progress.create(TITLE, label(message))
+            yield
+        finally:
+            self.progress.close()
+            self.progress = None
 
 
 def _json_rpc(method, params=None):
@@ -104,64 +222,6 @@ def _json_rpc(method, params=None):
         error = payload["error"]
         raise RuntimeError("Kodi JSON-RPC error %s: %s" % (error.get("code"), error.get("message")))
     return payload.get("result")
-
-
-def _get_textures(allowed_urls=None):
-    response = _json_rpc("Textures.GetTextures", {"properties": ["url", "cachedurl"]})
-    if not isinstance(response, dict):
-        raise RuntimeError("Kodi did not return its cached texture list")
-    textures = response.get("textures", [])
-    return [texture for texture in textures
-            if "textureid" in texture and (allowed_urls is None
-                or _artwork_key(texture.get("url", "")) in allowed_urls)]
-
-
-def _clear_textures(result, progress, monitor, start=60, span=39,
-                    allowed_urls=None, should_stop=None):
-    textures = _get_textures(allowed_urls)
-    total = len(textures)
-    root = os.path.normpath(_translate(THUMBNAILS))
-
-    for index, texture in enumerate(textures, 1):
-        if monitor.abortRequested() or (should_stop is not None and should_stop()):
-            raise CleanupCancelled()
-        if progress is not None and progress.iscanceled():
-            raise CleanupCancelled()
-        try:
-            relative = texture.get("cachedurl", "")
-            path = os.path.normpath(os.path.join(root, relative))
-            if (not relative or not os.path.isabs(root) or os.path.isabs(relative)
-                    or os.path.normcase(os.path.commonpath((root, path))) != os.path.normcase(root)
-                    or os.path.normcase(os.path.realpath(path)) != os.path.normcase(path)):
-                raise ValueError("Skipped unexpected thumbnail path")
-            try:
-                info = os.lstat(path)
-            except FileNotFoundError:
-                info = None
-            if info and not stat.S_ISREG(info.st_mode):
-                raise ValueError("Skipped non-file thumbnail")
-            _json_rpc("Textures.RemoveTexture", {"textureid": texture["textureid"]})
-            result["artwork_entries"] += 1
-            if info:
-                try:
-                    os.lstat(path)
-                except FileNotFoundError:
-                    if info.st_nlink <= 1:
-                        result["bytes_freed"] += info.st_size
-                else:
-                    result["errors"].append("Thumbnail file still present after cache removal")
-        except Exception as exc:
-            result["errors"].append(str(exc))
-
-        if progress is not None and (index == 1 or index % 20 == 0 or index == total):
-            percent = start + int((float(index) / max(1, total)) * span)
-            progress.update(
-                min(99, percent),
-                "%s\n%d / %d" % (ADDON.getLocalizedString(32023), index, total),
-            )
-        if index % 20 == 0:
-            xbmc.sleep(5)
-
 
 
 def _artwork_key(url):
@@ -204,172 +264,193 @@ def _pirate_artwork_urls():
     return urls
 
 
-
-def _format_size(byte_count):
-    size = float(byte_count)
-    for unit in ("B", "KiB", "MiB", "GiB"):
-        if size < 1024 or unit == "GiB":
-            return "%.1f %s" % (size, unit)
-        size /= 1024
-
-
-def storage_usage(monitor):
-    # Read-only scans can span thousands of thumbnails. Sample Kodi's busy
-    # state once a second and discard interrupted samples.
-    next_check = 0.0
-
-    def stop():
-        nonlocal next_check
-        if monitor.abortRequested():
-            raise CleanupCancelled()
-        if time.monotonic() >= next_check:
-            next_check = time.monotonic() + 1
-            if cleanup_is_busy():
-                raise CleanupCancelled()
-        return False
-
-    stop()
-    return {kind: measure(_translate(path), kind, stop)
-            for kind, path in (("packages", PACKAGES), ("thumbnails", THUMBNAILS))}
-
-
-def usage_line(kind, usage):
-    label = 32036 if kind == "packages" else 32037
-    line = ADDON.getLocalizedString(label) % (usage["files"], _format_size(usage["bytes"]))
-    if usage["errors"]:
-        line += " " + ADDON.getLocalizedString(32038)
-    return line
-
-
-def check_storage(monitor):
-    usage = storage_usage(monitor)
-    now = int(time.time())
-    for kind, stats in usage.items():
-        for error in stats["errors"]:
-            log(error, xbmc.LOGWARNING)
-        if kind == "packages":
-            over = (stats["files"] >= ADDON.getSettingInt("package_limit_count") or
-                    stats["bytes"] >= ADDON.getSettingInt("package_limit_mib") * MIB)
-        else:
-            over = stats["bytes"] >= ADDON.getSettingInt("thumbnail_limit_mib") * MIB
-        if not over:
-            continue
-        key = "last_warning_" + kind
+def _refresh_branding(report, guard):
+    """Only an explicit manual refresh may evict a currently indexed brand image."""
+    urls = _pirate_artwork_urls()
+    entries = _json_rpc("Textures.GetTextures", {"properties": ["url", "cachedurl"]})
+    if not isinstance(entries, dict):
+        raise RuntimeError("Could not read Kodi textures")
+    targets = [t for t in entries.get("textures", [])
+               if "textureid" in t and _artwork_key(t.get("url", "")) in urls]
+    root = hk.thumbnail_root(_translate)
+    for index, item in enumerate(targets):
+        guard.before_remove(index, len(targets))
         try:
-            elapsed = now - int(ADDON.getSetting(key) or 0)
-        except ValueError:
-            elapsed = 7 * DAY
-        if 0 <= elapsed < 7 * DAY:
+            key = item["cachedurl"].replace("\\", "/")
+            if not hk.is_thumbnail(key):
+                raise ValueError("Unexpected thumbnail path")
+            path = os.path.join(root, *key.split("/"))
+            hk.directory(os.path.dirname(path))
+            info = os.lstat(path)
+            if not hk.regular(info):
+                raise ValueError("Unexpected thumbnail file")
+            # Kodi also deletes the .dds sibling. Never let a one-file
+            # refresh remove a second, unverified file.
+            try:
+                os.lstat(os.path.splitext(path)[0] + ".dds")
+            except FileNotFoundError:
+                pass
+            else:
+                raise ValueError("Paired artwork")
+
+            def evict(_):
+                _json_rpc("Textures.RemoveTexture", {"textureid": item["textureid"]})
+
+            hk.remove_verified(report, hk.THUMBNAILS, path, info, evict)
+        except (OSError, KeyError, ValueError) as exc:
+            report.error("branding", exc)
+
+
+def _usage(report, kind, remaining=False):
+    count = report.files[kind]
+    size = report.sizes[kind]
+    if remaining:
+        count -= report.removed[kind]
+        size -= report.recovered[kind]
+    line = label(32036 if kind == hk.PACKAGES else 32037) % (count, _format_size(size))
+    return line + " " + label(32038) if kind in report.problems else line
+
+
+def _check_limits(report):
+    for kind in (hk.PACKAGES, hk.THUMBNAILS):
+        if kind in report.problems:
             continue
-        xbmcgui.Dialog().notification(TITLE, usage_line(kind, stats) + ". " +
-                                      ADDON.getLocalizedString(32039), ADDON.getAddonInfo("icon"), 9000, False)
-        ADDON.setSetting(key, str(now))
+        count = report.files[kind] - report.removed[kind]
+        size = report.sizes[kind] - report.recovered[kind]
+        if kind == hk.PACKAGES:
+            over = (count >= ADDON.getSettingInt("package_limit_count") or
+                    size >= ADDON.getSettingInt("package_limit_mib") * MIB)
+        else:
+            over = size >= ADDON.getSettingInt("thumbnail_limit_mib") * MIB
+        key = "last_warning_" + kind
+        if over and time.time() - timestamp(key) >= REMINDER_INTERVAL:
+            notify(_usage(report, kind, remaining=True) + ". " + label(32039))
+            _remember(key)
+    _remember("last_storage_check")
 
 
-def _clean(scopes, monitor, progress, automatic):
-    result = _new_result()
-
-    def stop():
-        return (monitor.abortRequested() or (progress is not None and progress.iscanceled())
-                or cleanup_is_busy(automatic))
-
-    try:
-        # Kodi can run the service and multiple manual script invocations in
-        # separate interpreters. The OS releases this lock even after a crash.
-        profile = _translate(ADDON.getAddonInfo("profile"))
-        if not os.path.isabs(profile):
-            raise OSError("Maintenance profile unavailable")
-        os.makedirs(profile, exist_ok=True)
-        with closing(sqlite3.connect(os.path.join(profile, "cleanup-lock.sqlite"), timeout=0)) as lock:
-            lock.execute("BEGIN IMMEDIATE")
-            seen = set()
-            for kind, path, age, key, percent in CACHE_TASKS:
-                if kind not in scopes:
-                    continue
-                if stop():
-                    raise CleanupCancelled()
-                folder = _translate(path)
-                canonical = os.path.normcase(os.path.realpath(folder))
-                if canonical in seen:
-                    continue
-                seen.add(canonical)
-                if progress:
-                    progress.update(percent, ADDON.getLocalizedString(32022 if kind == "packages" else 32021))
-                part = prune_old_files(folder, age, packages=kind == "packages", should_stop=stop)
-                result[key] += part["files"]
-                result["bytes_freed"] += part["bytes"]
-                result["errors"].extend(part["errors"])
-                if part["cancelled"]:
-                    raise CleanupCancelled()
-            if "artwork" in scopes or "branding" in scopes:
-                if stop():
-                    raise CleanupCancelled()
-                urls = _pirate_artwork_urls() if "branding" in scopes else None
-                _clear_textures(result, progress, monitor, allowed_urls=urls, should_stop=stop)
-    except CleanupCancelled:
-        result["cancelled"] = True
-    except Exception as exc:
-        result["errors"].append(str(exc))
-    return result
+def _record(report, source):
+    message = "%s checked %d files, removed %d (%d bytes), failed %d, changed %d" % (
+        source, sum(report.files.values()), sum(report.removed.values()),
+        report.freed, report.failures, report.changed)
+    if report.interrupted:
+        message += ", interrupted"
+    if report.problems:
+        message += ". " + ", ".join("%s %s" % item for item in report.problems.items())
+    log(message, xbmc.LOGINFO if report.complete else xbmc.LOGWARNING)
 
 
-def report(result, startup=False):
-    for error in result["errors"]:
-        log(error, xbmc.LOGWARNING)
-    heading = 32015 if result["cancelled"] else 32031 if result["errors"] else 32014
-    summary = ADDON.getLocalizedString(32030) % (
-        result["temp_files"], result["package_files"], result["artwork_entries"],
-        _format_size(result["bytes_freed"]))
-    if startup and heading == 32014 and not any(result[k] for k in ("temp_files", "package_files", "artwork_entries")):
-        summary = ADDON.getLocalizedString(32034)
-    log(summary)
-    xbmcgui.Dialog().notification(ADDON.getLocalizedString(heading), summary,
-                                  ADDON.getAddonInfo("icon"), 7000, False)
+def _summary(report):
+    return label(32030) % (sum(report.removed.values()), _format_size(report.freed))
 
 
-def startup_needs_consent(monitor):
-    if ADDON.getSettingBool("startup_clear_artwork"):
+def _issues(report):
+    return label(32032) % (report.failures, report.changed) if report.failures or report.changed else ""
+
+
+def _consent(guard, artwork):
+    if ADDON.getSettingBool("startup_consent"):
         return True
-    for kind, path, age, _, _ in CACHE_TASKS:
-        eligible, errors = has_old_files(_translate(path), age, kind == "packages", monitor.abortRequested)
-        for error in errors:
-            log(error, xbmc.LOGWARNING)
-        if eligible or errors:
-            return True
-    return False
+    guard.check(True)
+    if not xbmc.getCondVisibility("Window.IsActive(home)"):
+        raise hk.Interrupted(32013)
+    choice = xbmcgui.Dialog().select(label(32051 if artwork else 32044),
+                                     [label(32045), label(32046), label(32047)])
+    if choice == 2:
+        ADDON.setSetting("startup_cleanup", "false")
+    if choice != 0:
+        return False
+    ADDON.setSetting("startup_consent", "true")
+    guard.wait_idle = False  # Selecting Allow resets Kodi's idle timer.
+    return True
 
 
-def run_startup_cleanup(include_artwork=False, monitor=None):
-    scopes = ("temp", "packages", "artwork") if include_artwork else ("temp", "packages")
-    return _clean(scopes, monitor or xbmc.Monitor(), None, True)
+def automatic(monitor, startup, measure):
+    guard = Guard(monitor, automatic=True)
+    guard.check(True)
+    artwork = startup and ADDON.getSettingBool("startup_clear_artwork")
+    scopes = (hk.ALL if artwork else hk.ROUTINE) if startup else ()
+    plan = hk.Plan(_translate, guard.check, scopes)
+    report = plan.report
+    with _exclusive(report):
+        plan.scan(measure=measure)
+        guard.check(True)
+        if (plan.candidates and ADDON.getSettingBool("startup_cleanup")
+                and _consent(guard, artwork)):
+            try:
+                plan.clean(scopes, guard.before_remove)
+            except hk.Interrupted:
+                report.interrupted = True
+                _record(report, "Startup")
+                raise
+    _record(report, "Startup" if startup else "Storage check")
+    if measure and not report.changed:
+        _check_limits(report)
+    if not report.complete:
+        if time.time() - timestamp("last_warning_incomplete") >= REMINDER_INTERVAL:
+            result = (_summary(report) + " ") if report.removed else ""
+            notify(result + _issues(report), label(32031))
+            _remember("last_warning_incomplete")
+    elif report.removed:
+        notify(_summary(report), label(32035))
 
 
-def run_manual():
+def _manual_choice(plan):
+    count, size = plan.eligible(hk.ALL)
+    choices = [label(32011) % (label(32001), count, _format_size(size))]
+    for kind, scopes in ((hk.PACKAGES, INSTALLERS), (hk.THUMBNAILS, ART)):
+        choices.append(label(32020) % (_usage(plan.report, kind), plan.eligible(scopes)[0]))
+    choices.append(label(32033))
+    pick = xbmcgui.Dialog().select(_last_success(plan.report), choices)
+    return (hk.ALL, INSTALLERS, ART, "branding")[pick] if 0 <= pick < 4 else None
+
+
+def run_manual(direct=False):
     dialog = xbmcgui.Dialog()
-    monitor = xbmc.Monitor()
+    guard = Guard(xbmc.Monitor())
+    plan = hk.Plan(_translate, guard.check, hk.ALL)
+    report = plan.report
+    lines = []
     try:
-        usage = storage_usage(monitor)
-    except CleanupCancelled:
-        dialog.notification(TITLE, ADDON.getLocalizedString(32013))
+        with _exclusive(report):
+            with guard.show_progress(32021):
+                plan.scan()
+                guard.check(True)
+            scopes = hk.ALL if direct else _manual_choice(plan)
+            if not scopes:
+                return
+            if scopes == "branding":
+                if not dialog.yesno(label(32033), label(32042)):
+                    return
+                with guard.show_progress(32023):
+                    _refresh_branding(report, guard)
+            else:
+                count, size = plan.eligible(scopes)
+                if not count:
+                    lines.append(label(32034 if report.complete else 32026))
+                    lines.extend(_usage(report, k) for k in (hk.PACKAGES, hk.THUMBNAILS) if k in scopes)
+                else:
+                    message = (label(32014) % _format_size(size) if count == 1
+                               else label(32012) % (count, _format_size(size)))
+                    note = {INSTALLERS: 32040, ART: 32041, hk.ALL: 32024}
+                    message += "\n" + label(note[scopes])
+                    if not dialog.yesno(TITLE, message):
+                        return
+                    with guard.show_progress(32024):
+                        plan.clean(scopes, guard.before_remove)
+    except hk.Interrupted as exc:
+        report.interrupted = True
+        lines.append(label(exc.args[0]))
+    except Exception as exc:
+        report.error("manual", exc)
+
+    _record(report, "Manual")
+    if guard.monitor.abortRequested():
         return
-    for stats in usage.values():
-        for error in stats["errors"]:
-            log(error, xbmc.LOGWARNING)
-    choices = [(usage_line("packages", usage["packages"]), ("packages",), 32040),
-               (usage_line("thumbnails", usage["thumbnails"]), ("artwork",), 32041),
-               (ADDON.getLocalizedString(32001), ("temp", "packages", "artwork"), 32012),
-               (ADDON.getLocalizedString(32033), ("branding",), 32042)]
-    selected = dialog.select(ADDON.getLocalizedString(32011),
-                             [row[0] for row in choices] + [ADDON.getLocalizedString(32029)])
-    if not 0 <= selected < len(choices):
-        return
-    label, scopes, prompt = choices[selected]
-    if not dialog.yesno(label, ADDON.getLocalizedString(prompt)):
-        return
-    progress = xbmcgui.DialogProgress()
-    progress.create(TITLE, ADDON.getLocalizedString(32024))
-    try:
-        result = _clean(scopes, monitor, progress, False)
-    finally:
-        progress.close()
-    report(result)
+    if report.removed or (not lines and report.complete):
+        lines.insert(0, _summary(report))
+    if report.failures or report.changed:
+        lines.append(_issues(report))
+    if report.last_success is not None:
+        lines.append(_last_success(report))
+    dialog.ok(TITLE if report.complete else label(32015 if report.interrupted else 32031), "\n".join(lines))

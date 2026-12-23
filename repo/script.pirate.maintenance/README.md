@@ -1,20 +1,22 @@
 # The Pirate Maintenance
 
-Open Maintenance to see the count and size of cached installer ZIPs and thumbnails. Select either row for a targeted cleanup. Clean now also handles old temporary files. Refresh Pirate artwork is limited to the installed Pirate add-ons’ branding. Each manual action asks for confirmation and reports removals, including partial results after cancellation.
+Open Maintenance to compare total storage with the files eligible for removal. Select installer ZIPs or thumbnails for a targeted cleanup. **Clean now** covers all categories. Confirm the estimate before removal. Results count verified deletions and their file sizes. Actual free space can differ.
 
-## Storage recommendations
+## Startup and warnings
 
-The existing service checks when Kodi is idle after startup and every six hours during longer sessions. A notification identifies the cache and directs the user to the Maintenance menu. Each category can warn once in seven days, including across restarts. Scans are read-only and run independently of startup cleanup. Monitoring and all three thresholds are editable in the add-on settings.
+Startup cleanup is enabled. The first time files qualify, choose to allow recurring cleanup, skip this launch or turn it off. Startup thumbnail cleanup is off by default.
 
-The defaults are 50 package ZIPs or 200 MiB of ZIPs, and 500 MiB of thumbnails. These starting points follow the installed EZ Maintenance+ configuration. The count catches many small installers, while a separate size limit catches a few large ones. Six hours covers a long session without continually walking the thumbnail tree; a week between reminders leaves time to act.
+The service waits 30 seconds for Kodi to start and requires 10 seconds of inactivity. It retries after playback, installation or other background work. Storage checks run independently every six hours, with one reminder per category per week. The editable defaults are 50 ZIPs or 200 MiB of installers, and 500 MiB of thumbnails.
 
-## Cleanup policy
+## Cleanup rules
 
-- Packages are regular ZIPs directly in Kodi’s installer cache, resolved through `special://home/addons/packages`. All ZIPs count towards the warning. Only ZIPs older than seven days qualify for removal.
-- Temporary cleanup handles top-level `.tmp` and `.cache` files older than 24 hours in `special://temp` and `special://home/cache`. It skips logs, databases, locks, partial downloads, subdirectories and filesystem redirects.
-- Thumbnails are measured under `special://thumbnails` for the active profile. Artwork removal goes through Kodi’s texture API. The report counts removed texture records separately and credits file sizes only for verified removals. Byte totals are logical file sizes. Disk allocation and free-space readings can differ.
-- A busy installer, playback, TV Guide preparation, shutdown, or an unreadable installer state stops cleanup. Manual and startup runs share the same age limits and an exclusive lock. Recent or changing files are retained.
-- Startup cleanup defaults to enabled. When eligible files exist, the service asks for permission before the first deletion. The user can allow recurring cleanup, skip this launch, or turn it off. Startup thumbnail clearing remains a separate opt-in. The storage monitor never grants cleanup permission.
+- Installer ZIPs must match their embedded add-on ID and version. A 15-minute grace period protects recent installations.
+- Interrupted packages need a matching installed add-on and ZIP header. Other temporary files must match Kodi playback or listing caches, incomplete Pirate logo files or completed shortcut imports. A 24-hour buffer protects recent work.
+- Only hashed thumbnails at least 24 hours old and absent from all local texture indexes qualify. Missing, unreadable or changing indexes block removal. **Refresh Pirate artwork** is a separate manual action for cached branding.
+
+## 1.0.10
+
+Startup and manual cleanup now share the same checks. Busy launches retry. The menu shows eligible files and the last successful cleanup. Thumbnail cleanup keeps indexed artwork.
 
 KodiPirate licenses the original Pirate Maintenance code in this edition under GPL-3.0-only (see LICENSE). Earlier releases retain their GPL v2.0 license (see COPYING-GPL-2.0.txt). Pirate artwork is copyright The Pirate Streaming, all rights reserved.
 
