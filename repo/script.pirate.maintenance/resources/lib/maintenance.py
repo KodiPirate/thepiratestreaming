@@ -32,8 +32,8 @@ def log(message, level=xbmc.LOGINFO):
     xbmc.log("The Pirate Maintenance: %s" % message, level)
 
 
-def notify(message, heading=TITLE):
-    xbmcgui.Dialog().notification(heading, message, ADDON.getAddonInfo("icon"), 7000, False)
+def notify(message, heading=TITLE, duration=7000):
+    xbmcgui.Dialog().notification(heading, message, ADDON.getAddonInfo("icon"), duration, False)
 
 
 def timestamp(key):
@@ -131,27 +131,6 @@ class Guard:
     def _active(self, key):
         return self.home.getProperty(key).lower() not in ("", "false", "0")
 
-    def _wait_for_guide(self):
-        if self._active("fenlight.tvguide_loading"):
-            raise hk.Interrupted(32052)
-        # Preloading runs in short bursts. A manual request may land between
-        # batches or just as one begins. Never wait with a background service.
-        if not self._active("fenlight.tvguide_preload_running"):
-            return
-        if self.automatic or not self.progress:
-            raise hk.Interrupted(32052)
-        self.progress.update(0, label(32053))
-        for _ in range(25):
-            if self.monitor.waitForAbort(0.2) or self.progress.iscanceled():
-                raise hk.Interrupted(32015)
-            if not self._active("fenlight.tvguide_preload_running"):
-                if self._active("fenlight.tvguide_loading"):
-                    break
-                self.next_installer_check = 0.0
-                self.progress.update(0, label(32021))
-                return
-        raise hk.Interrupted(32052)
-
     def check(self, force=False, installer=False):
         # Sample Kodi while inventorying. Always recheck before a deletion.
         now = time.monotonic()
@@ -166,7 +145,10 @@ class Guard:
             raise hk.Interrupted(32015)
         visible = xbmc.getCondVisibility
         try:
-            self._wait_for_guide()
+            # Background guide batches write to the add-on's own database.
+            # Only the foreground directory load builds the channel rows.
+            if self._active("fenlight.tvguide_loading") and visible("Window.IsActive(Videos)"):
+                raise hk.Interrupted(32052)
             if self.player.isPlaying():
                 raise hk.Interrupted(32054)
             if (visible("Window.IsActive(busydialog) | Window.IsActive(busydialognocancel) | "
@@ -391,8 +373,28 @@ def automatic(monitor, startup, measure):
             result = (_summary(report) + " ") if report.removed else ""
             notify(result + _issues(report), label(32031))
             _remember("last_warning_incomplete")
-    elif report.removed:
-        notify(_summary(report), label(32035))
+    # An empty scan is a result. Skipping a proposed cleanup is not.
+    elif startup and (report.removed or (not plan.candidates and ADDON.getSettingBool("startup_cleanup"))):
+        return sum(report.removed.values()), _format_size(report.freed)
+
+
+def show_startup_result(monitor, result):
+    # The cleanup has already committed. Delay only its receipt if Kodi got busy.
+    if xbmc.getCondVisibility("Window.IsVisible(startup) | System.ScreenSaverActive"):
+        return False
+    guard = Guard(monitor, automatic=True)
+    guard.wait_idle = False
+    try:
+        guard.check(True)
+    except hk.Interrupted:
+        return False
+    count, size = result
+    if count:
+        message = label(32057) % size if count == 1 else label(32056) % result
+        notify(message, label(32035), 15000)
+    else:
+        notify(label(32058), label(32035), 5000)
+    return True
 
 
 def _manual_choice(plan):

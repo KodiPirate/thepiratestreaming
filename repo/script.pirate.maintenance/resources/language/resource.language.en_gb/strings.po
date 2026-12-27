@@ -127,8 +127,8 @@ msgid "Nothing eligible. Recent downloads, unverified files and artwork in use a
 msgstr "Nothing eligible. Recent downloads, unverified files and artwork in use are kept."
 
 msgctxt "#32035"
-msgid "Startup cleanup"
-msgstr "Startup cleanup"
+msgid "Maintenance complete"
+msgstr "Maintenance complete"
 
 msgctxt "#32036"
 msgid "Installer ZIPs  ·  %d (%s)"
@@ -198,10 +198,6 @@ msgctxt "#32052"
 msgid "The TV Guide is loading. Try again when it finishes."
 msgstr "The TV Guide is loading. Try again when it finishes."
 
-msgctxt "#32053"
-msgid "Waiting for the TV Guide to finish updating…"
-msgstr "Waiting for the TV Guide to finish updating…"
-
 msgctxt "#32054"
 msgid "Wait for playback to finish before cleaning up."
 msgstr "Wait for playback to finish before cleaning up."
@@ -209,3 +205,15 @@ msgstr "Wait for playback to finish before cleaning up."
 msgctxt "#32055"
 msgid "Kodi is installing add-ons. Try again when installation finishes."
 msgstr "Kodi is installing add-ons. Try again when installation finishes."
+
+msgctxt "#32056"
+msgid "%d files  ·  %s freed"
+msgstr "%d files  ·  %s freed"
+
+msgctxt "#32057"
+msgid "1 file  ·  %s freed"
+msgstr "1 file  ·  %s freed"
+
+msgctxt "#32058"
+msgid "Nothing to clean"
+msgstr "Nothing to clean"

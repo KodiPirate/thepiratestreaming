@@ -14,6 +14,12 @@ The service waits 30 seconds for Kodi to start and requires 10 seconds of inacti
 - Interrupted packages need a matching installed add-on and ZIP header. Other temporary files must match Kodi playback or listing caches, incomplete Pirate logo files or completed shortcut imports. A 24-hour buffer protects recent work.
 - Only hashed thumbnails at least 24 hours old and absent from all local texture indexes qualify. Missing, unreadable or changing indexes block removal. **Refresh Pirate artwork** is a separate manual action for cached branding.
 
+## 1.0.11
+
+Background TV Guide refreshes no longer interrupt cleanup. Maintenance still waits while Kodi opens the guide, plays media or installs add-ons.
+
+After a successful startup check, a banner shows the file count and space freed for 15 seconds or “Nothing to clean” for 5 seconds. It closes automatically on Home and while browsing. Playback and busy dialogs delay the banner without repeating cleanup.
+
 ## 1.0.10
 
 Startup and manual cleanup now share the same checks. Busy launches retry. The menu shows eligible files and the last successful cleanup. Thumbnail cleanup keeps indexed artwork.

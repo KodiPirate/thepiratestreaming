@@ -6,7 +6,7 @@ import time
 import xbmc
 
 from resources.lib.housekeeping import Interrupted
-from resources.lib.maintenance import ADDON, SCAN_INTERVAL, automatic, log, timestamp
+from resources.lib.maintenance import ADDON, SCAN_INTERVAL, automatic, log, show_startup_result, timestamp
 
 STARTUP_DELAY = 30
 RETRY_DELAY = 30
@@ -20,6 +20,7 @@ def run():
     remaining = timestamp("last_storage_check") + SCAN_INTERVAL - time.time()
     next_scan = time.monotonic() + max(0, remaining)
     deferred = None
+    receipt = None
     while not monitor.abortRequested():
         pending = pending and ADDON.getSettingBool("startup_cleanup")
         due = ADDON.getSettingBool("storage_monitor") and time.monotonic() >= next_scan
@@ -32,7 +33,7 @@ def run():
             wait = RETRY_DELAY
         if ready or due:
             try:
-                automatic(monitor, ready, due)
+                result = automatic(monitor, ready, due)
             except Interrupted as exc:
                 # A busy startup, installer or playback can outlast any fixed
                 # deadline. Keep the pass pending until an actual idle window.
@@ -45,9 +46,19 @@ def run():
             else:
                 if ready:
                     pending = False
+                    receipt = result
                 deferred = None
                 if due:
                     next_scan = time.monotonic() + SCAN_INTERVAL
+        if receipt and not monitor.abortRequested():
+            try:
+                if show_startup_result(monitor, receipt):
+                    receipt = None
+                else:
+                    wait = RETRY_DELAY
+            except Exception as exc:
+                log("Could not show cleanup result (%s)" % type(exc).__name__, xbmc.LOGWARNING)
+                receipt = None
         if monitor.waitForAbort(wait):
             return
 
