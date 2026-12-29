@@ -24,11 +24,12 @@
             <screenshot>resources/screenshot-03.jpg</screenshot>
         </assets>
     </extension>
-</addon><addon id="plugin.video.pirate" name="The Pirate Streaming" provider-name="KodiPirate" version="2.2.117">
+</addon><addon id="plugin.video.pirate" name="The Pirate Streaming" provider-name="KodiPirate" version="2.2.118">
     <requires>
         <import addon="xbmc.python" version="3.0.0" />
         <import addon="script.module.pil" version="1.1.7" />
         <import addon="script.module.requests" version="2.19.1" />
+        <import addon="script.module.thepiratescrapers" version="1.0.0" />
     </requires>
     <extension point="xbmc.python.pluginsource" library="resources/lib/fenlight.py">
         <provides>video</provides>
@@ -47,7 +48,7 @@
             <icon>pirate-branding-20261125-icon.png</icon>
             <fanart>pirate-branding-20261125-fanart.jpg</fanart>
         </assets>
-        <news>Show subscription details and cloud files under Accounts. Fix list loading on Kodi Piers and keep first-run setup in focus when the skin reloads.</news>
+        <news>Add ThePirateScrapers. Keep your current scraper or switch in Media Sources. Fix CocoScrapers loading on Piers and stop pending searches when you press Back.</news>
     </extension>
 </addon><addon id="plugin.video.tmdb.pirate.helper" version="1.0.18" name="The Pirate TMDb Helper" provider-name="KodiPirate">
 <requires>
@@ -178,6 +179,27 @@
     <fanart>pirate-branding-20261125-fanart.jpg</fanart>
         </assets>
   </extension>
+</addon><addon id="script.module.thepiratescrapers" name="ThePirateScrapers" version="1.0.0" provider-name="KodiPirate">
+    <requires>
+        <import addon="xbmc.python" version="3.0.0" />
+        <import addon="script.module.requests" version="2.19.1" />
+    </requires>
+    <extension point="xbmc.python.module" library="lib" />
+    <extension point="xbmc.python.script" library="lib/default.py">
+        <provides>executable</provides>
+    </extension>
+    <extension point="xbmc.addon.metadata">
+        <summary lang="en_GB">Movie and episode scrapers for The Pirate.</summary>
+        <description lang="en_GB">Choose providers and filter results for movies, episodes and packs. Use only sources and media you are authorized to access.</description>
+        <platform>all</platform>
+        <license>GPL-3.0-only. See NOTICE.txt for upstream credits and artwork.</license>
+        <source>https://github.com/KodiPirate/thepiratestreaming/tree/main/repo/script.module.thepiratescrapers</source>
+        <assets>
+            <icon>pirate-branding-20261125-icon.png</icon>
+            <fanart>pirate-branding-20261125-fanart.jpg</fanart>
+        </assets>
+        <news>Search enabled providers for movies, episodes and packs. Keep provider switches and filters when switching from CocoScrapers.</news>
+    </extension>
 </addon><addon id="script.pirate.helper" name="The Pirate Helper" version="1.1.43" provider-name="KodiPirate">
 	<requires>
 		<import addon="xbmc.python" version="3.0.0" />

@@ -69,7 +69,7 @@ The required Pirate add-ons are installed alongside the skin.
 Open **Settings** from the home screen sidebar.
 
 1. Authorize your playback provider.
-2. Configure your scraper.
+2. In **Media Sources**, turn on **External scrapers** if you use them. New installs have **ThePirateScrapers** selected. Choose providers under **Scraper settings**.
 3. Authorize Trakt if you use it for lists or watch progress.
 4. Test regular playback before opening the TV Guide.
 
@@ -81,9 +81,13 @@ The repository ID remains `repository.pirate`. Existing installs can check The P
 
 Updates are available through The Pirate Repo. When an update includes both the video add-on and skin, update both and restart Kodi.
 
-Individual add-on ZIP files can also be installed manually. The GitHub source archive is not an installable Kodi add-on.
+Updating keeps your selected scraper. To switch, open **Settings > Media Sources > Scraper module** and choose **ThePirateScrapers**. The first switch from an enabled CocoScrapers copies provider switches and title filters unless you already configured ThePirateScrapers. You can switch back at any time.
+
+For a manual update, install **ThePirateScrapers** before **The Pirate Streaming**. The GitHub source archive is not an installable Kodi add-on.
 
 ## Troubleshooting
+
+If an update fails while downloading ThePirateScrapers and The Pirate Streaming disappears, restart Kodi to reload the previous version. Once the download is available, install ThePirateScrapers and retry the update. You can keep your settings and accounts.
 
 - **Installation:** Check the repository URL. If the source is unavailable, try installing the repository ZIP manually. Include the name of any failed dependency in your report.
 - **Skin:** Check that the video add-on and skin are up to date, then restart Kodi. The Pirate Skin can be selected under **Settings > Interface > Skin**.
