@@ -81,7 +81,9 @@ The repository ID remains `repository.pirate`. Existing installs can check The P
 
 Updates are available through The Pirate Repo. When an update includes both the video add-on and skin, update both and restart Kodi.
 
-Updating keeps your selected scraper. To switch, open **Settings > Media Sources > Scraper module** and choose **ThePirateScrapers**. The first switch from an enabled CocoScrapers copies provider switches and title filters unless you already configured ThePirateScrapers. You can switch back at any time.
+ThePirateScrapers replaces CocoScrapers in The Pirate Repo. If you already have CocoScrapers installed, you can keep using it with your current settings.
+
+To switch, open **Settings > Media Sources > Scraper module** and choose **ThePirateScrapers**. If CocoScrapers is enabled, the first switch copies your provider choices and title filters unless you already configured ThePirateScrapers.
 
 For a manual update, install **ThePirateScrapers** before **The Pirate Streaming**. The GitHub source archive is not an installable Kodi add-on.
 
