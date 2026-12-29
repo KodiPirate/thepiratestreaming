@@ -65,7 +65,7 @@ class SettingsCache:
 		kodi_utils.set_property('fenlight.%s' % setting_id, setting_value)
 
 	def delete_memory_cache(self, setting_id):
-		clear_property('fenlight.%s' % setting_id)
+		kodi_utils.clear_property('fenlight.%s' % setting_id)
 
 	def setting_info(self, setting_id):
 		d_settings = default_settings()
@@ -376,7 +376,7 @@ def default_settings():
 #=====================================================================================#
 #==================== External
 {'setting_id': 'provider.external', 'setting_type': 'boolean', 'setting_default': 'false'},
-{'setting_id': 'external_scraper.name', 'setting_type': 'string', 'setting_default': 'empty_setting'},
+{'setting_id': 'external_scraper.name', 'setting_type': 'string', 'setting_default': 'ThePirateScrapers'},
 {'setting_id': 'external.cache_check', 'setting_type': 'boolean', 'setting_default': 'false'},
 #==================== Real Debrid
 {'setting_id': 'rd.token', 'setting_type': 'string', 'setting_default': 'empty_setting'},
@@ -557,7 +557,7 @@ def default_settings():
 {'setting_id': 'window_theme_contrast', 'setting_type': 'string', 'setting_default': 'FF4a4347'},
 {'setting_id': 'window_theme_name', 'setting_type': 'string', 'setting_default': 'Dark'},
 {'setting_id': 'window_theme_opacity_name', 'setting_type': 'string', 'setting_default': '60%'},
-{'setting_id': 'external_scraper.module', 'setting_type': 'string', 'setting_default': 'empty_setting'},
+{'setting_id': 'external_scraper.module', 'setting_type': 'string', 'setting_default': 'script.module.thepiratescrapers'},
 {'setting_id': 'trakt.next_daily_clear', 'setting_type': 'string', 'setting_default': '0'},
 {'setting_id': 'trakt.expires', 'setting_type': 'string', 'setting_default': '0'},
 {'setting_id': 'trakt.refresh', 'setting_type': 'string', 'setting_default': '0'},

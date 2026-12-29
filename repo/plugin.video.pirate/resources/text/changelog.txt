@@ -1,3 +1,9 @@
+[COLOR dodgerblue][B]Version 2.2.118[/B][/COLOR]
+- Add ThePirateScrapers. Keep your current scraper or switch in Settings > Media Sources.
+- Keep provider switches and filters when moving from CocoScrapers. Fix CocoScrapers loading on Kodi Piers.
+- Reuse matching episode and pack requests. Stop pending searches when you press Back.
+- Keep account checks with your provider. Fix expired search results and cache checks.
+
 [COLOR dodgerblue][B]Version 2.2.117[/B][/COLOR]
 - Move cloud files to Settings > Accounts. Show subscription status and time remaining where available.
 - Keep widget names and focus when paging through movies and shows. Previous Page on page 2 returns to the original widget.

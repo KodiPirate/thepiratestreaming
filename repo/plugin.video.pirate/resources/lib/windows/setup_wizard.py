@@ -8,6 +8,7 @@ import xbmcgui
 
 from caches.settings_cache import get_setting
 from modules import kodi_utils
+from modules.external_scrapers import PIRATE
 from windows.base_window import BaseDialog, open_window
 from windows.settings_manager import SettingsActions
 
@@ -151,10 +152,10 @@ class SetupWizard(SettingsActions, BaseDialog):
                     ('Search external sources', self.display_value(self.scrapers), self.scrapers)]
             if self.module and kodi_utils.addon_enabled(self.module):
                 rows.append(('Scraper settings', '', 'configure'))
-            if not kodi_utils.addon_installed('script.module.cocoscrapers'):
-                rows.append(('Install CocoScrapers', '', 'install'))
-            elif not kodi_utils.addon_enabled('script.module.cocoscrapers'):
-                rows.append(('Enable CocoScrapers', 'Disabled', 'enable'))
+            if not kodi_utils.addon_installed(PIRATE):
+                rows.append(('Install ThePirateScrapers', '', 'install'))
+            elif not kodi_utils.addon_enabled(PIRATE):
+                rows.append(('Enable ThePirateScrapers', 'Disabled', 'enable'))
             return 'A scraper looks for links when you select a movie or episode.', rows
         return 'Your choices are saved. Select a section to review it or finish setup.', self.overview()
 
@@ -255,11 +256,13 @@ class SetupWizard(SettingsActions, BaseDialog):
                 if action == 'configure':
                     kodi_utils.addon(self.module).openSettings()
                 elif action == 'enable':
-                    rpc('Addons.SetAddonEnabled', addonid='script.module.cocoscrapers', enabled=True)
-                    if not kodi_utils.addon_enabled('script.module.cocoscrapers'):
-                        xbmcgui.Dialog().ok('Scraper setup', 'Kodi could not enable CocoScrapers.')
+                    rpc('Addons.SetAddonEnabled', addonid=PIRATE, enabled=True)
+                    if not kodi_utils.addon_enabled(PIRATE):
+                        xbmcgui.Dialog().ok('Scraper setup', 'Check ThePirateScrapers and its dependencies in Kodi Add-ons.')
                 elif action == 'install':
-                    xbmc.executebuiltin('InstallAddon(script.module.cocoscrapers)', True)
+                    xbmc.executebuiltin('InstallAddon(%s)' % PIRATE, True)
+                    if not kodi_utils.addon_installed(PIRATE):
+                        xbmcgui.Dialog().ok('Scraper setup', 'Refresh The Pirate repository and try again.')
                 else:
                     self.activate(action)
             except Exception as error:

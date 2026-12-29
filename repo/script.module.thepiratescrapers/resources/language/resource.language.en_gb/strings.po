@@ -1,0 +1,168 @@
+# ThePirateScrapers
+# Provider labels adapted from CocoScrapers, English translation by Mr-Kodi.
+# Modified by KodiPirate on 2026-12-27.
+msgid ""
+msgstr ""
+"Project-Id-Version: ThePirateScrapers\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: en_GB\n"
+
+msgctxt "#32001"
+msgid "Search only providers and media you have permission to use."
+msgstr "Search only providers and media you have permission to use."
+
+msgctxt "#32002"
+msgid "Provider preferences"
+msgstr "Provider preferences"
+
+msgctxt "#32003"
+msgid "No custom keywords"
+msgstr "No custom keywords"
+
+msgctxt "#32004"
+msgid "Remove all custom keywords?"
+msgstr "Remove all custom keywords?"
+
+msgctxt "#32005"
+msgid "Separate keywords with commas."
+msgstr "Separate keywords with commas."
+
+msgctxt "#32013"
+msgid "Disable all torrent providers"
+msgstr "Disable all torrent providers"
+
+msgctxt "#32014"
+msgid "Enable all torrent providers"
+msgstr "Enable all torrent providers"
+
+msgctxt "#32015"
+msgid "Enable only pack providers"
+msgstr "Enable only pack providers"
+
+msgctxt "#32016"
+msgid "Remove unwanted releases"
+msgstr "Remove unwanted releases"
+
+msgctxt "#32017"
+msgid "Exclude releases with only foreign audio"
+msgstr "Exclude releases with only foreign audio"
+
+msgctxt "#32046"
+msgid "Choose excluded keywords"
+msgstr "Choose excluded keywords"
+
+msgctxt "#32048"
+msgid "Edit custom keywords"
+msgstr "Edit custom keywords"
+
+msgctxt "#32049"
+msgid "Remove custom keywords"
+msgstr "Remove custom keywords"
+
+msgctxt "#32052"
+msgid "Torrents"
+msgstr "Torrents"
+
+msgctxt "#32101"
+msgid "$NUMBER[1337]X"
+msgstr "$NUMBER[1337]X"
+
+msgctxt "#32103"
+msgid "BITLORD (Pack capable)"
+msgstr "BITLORD (Pack capable)"
+
+msgctxt "#32106"
+msgid "EXTRATORRENT (Pack capable)"
+msgstr "EXTRATORRENT (Pack capable)"
+
+msgctxt "#32107"
+msgid "EZTV (shows only-Pack capable)"
+msgstr "EZTV (shows only-Pack capable)"
+
+msgctxt "#32108"
+msgid "GLODLS (Pack capable)"
+msgstr "GLODLS (Pack capable)"
+
+msgctxt "#32110"
+msgid "ISOHUNT2"
+msgstr "ISOHUNT2"
+
+msgctxt "#32111"
+msgid "KICKASS2 (Pack Capable)"
+msgstr "KICKASS2 (Pack Capable)"
+
+msgctxt "#32112"
+msgid "LIMETORRENTS (Pack capable)"
+msgstr "LIMETORRENTS (Pack capable)"
+
+msgctxt "#32114"
+msgid "MAGNETDL (Pack capable)"
+msgstr "MAGNETDL (Pack capable)"
+
+msgctxt "#32116"
+msgid "NYAA"
+msgstr "NYAA"
+
+msgctxt "#32117"
+msgid "PIRATEBAY (Pack capable)"
+msgstr "PIRATEBAY (Pack capable)"
+
+msgctxt "#32121"
+msgid "TORLOCK"
+msgstr "TORLOCK"
+
+msgctxt "#32122"
+msgid "TORRENTAPI (Pack capable)"
+msgstr "TORRENTAPI (Pack capable)"
+
+msgctxt "#32123"
+msgid "TORRENTDOWNLOAD (Pack capable)"
+msgstr "TORRENTDOWNLOAD (Pack capable)"
+
+msgctxt "#32124"
+msgid "TORRENTFUNK (Pack capable)"
+msgstr "TORRENTFUNK (Pack capable)"
+
+msgctxt "#32125"
+msgid "TORRENTGALAXY (Pack capable)"
+msgstr "TORRENTGALAXY (Pack capable)"
+
+msgctxt "#32126"
+msgid "YOURBITTORRENT (Pack capable)"
+msgstr "YOURBITTORRENT (Pack capable)"
+
+msgctxt "#32127"
+msgid "YTSMX (movies only)"
+msgstr "YTSMX (movies only)"
+
+msgctxt "#32130"
+msgid "TORRENTZ2  (Pack capable)"
+msgstr "TORRENTZ2  (Pack capable)"
+
+msgctxt "#32131"
+msgid "EXT.TO (Pack capable)"
+msgstr "EXT.TO (Pack capable)"
+
+msgctxt "#32136"
+msgid "TORRENTPROJECT2 (Pack capable)"
+msgstr "TORRENTPROJECT2 (Pack capable)"
+
+msgctxt "#32137"
+msgid "BITCQ (Pack capable)"
+msgstr "BITCQ (Pack capable)"
+
+msgctxt "#32138"
+msgid "BITSEARCH (Pack capable)"
+msgstr "BITSEARCH (Pack capable)"
+
+msgctxt "#32139"
+msgid "TORRENTIO (Pack capable)"
+msgstr "TORRENTIO (Pack capable)"
+
+msgctxt "#32140"
+msgid "Clear custom keywords"
+msgstr "Clear custom keywords"
+
+msgctxt "#32543"
+msgid "IBIT"
+msgstr "IBIT"

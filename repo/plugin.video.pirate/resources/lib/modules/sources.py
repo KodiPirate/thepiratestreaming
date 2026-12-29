@@ -6,16 +6,18 @@ from threading import Thread
 from windows.base_window import open_window, create_window
 from caches.episode_groups_cache import episode_groups_cache
 from caches.settings_cache import get_setting
-from scrapers import external, folders
-from modules import debrid, kodi_utils, settings, metadata, watched_status
+from scrapers import external
+from modules import debrid, external_scrapers, kodi_utils, settings, metadata, watched_status
 from modules.player import FenLightPlayer
 from modules.source_utils import get_cache_expiry, make_alias_dict, include_exclude_filters
-from modules.utils import clean_file_name, string_to_float, safe_string, remove_accents, get_datetime, append_module_to_syspath, manual_function_import
+from modules.utils import clean_file_name, string_to_float, safe_string, remove_accents, get_datetime, manual_function_import
 # logger = kodi_utils.logger
 
 class Sources():
 	def __init__(self):
 		self.params = {}
+		self.monitor = kodi_utils.kodi_monitor()
+		self.cancelled, self.external_issue = False, False
 		self.prescrape_scrapers, self.prescrape_threads, self.prescrape_sources, self.uncached_results = [], [], [], []
 		self.threads, self.providers, self.sources, self.internal_scraper_names, self.remove_scrapers = [], [], [], [], ['external']
 		self.clear_properties, self.filters_ignored, self.active_folders, self.resolve_dialog_made, self.episode_group_used = True, False, False, False, False
@@ -104,32 +106,44 @@ class Sources():
 			if not self.debrid_enabled:
 				return self.disable_external('No Debrid Services Enabled' if all(scraper == 'external' for scraper in self.active_internal_scrapers) else 'EN used only')
 			self.ext_folder, self.ext_name = settings.external_scraper_info()
-			if not self.ext_folder or not self.ext_name: return self.disable_external('Error Importing External Module')
+			if not self.ext_folder or not self.ext_name: return self.disable_external('Choose a scraper in Settings > Media Sources.')
+
+	def _search_cancelled(self):
+		if self.cancelled: return True
+		if self.monitor.abortRequested() or (self.progress_dialog and self.progress_dialog.iscanceled()):
+			self.cancelled = self.cancel_all_playback = True
+			if not self.background: kodi_utils.clear_property('fs_filterless_search')
+			self._kill_progress_dialog()
+		return self.cancelled
 
 	def get_sources(self):
+		if self._search_cancelled(): return False
 		if not self.progress_dialog and not self.background: self._make_progress_dialog()
 		results = []
 		if self.prescrape and any(x in self.active_internal_scrapers for x in self.default_internal_scrapers):
 			if self.prepare_internal_scrapers():
 				results = self.collect_prescrape_results()
+				if self._search_cancelled(): return False
 				if results: results = self.process_results(results)
 		if not results:
 			self.prescrape = False
 			self.prepare_internal_scrapers()
 			if self.active_external: self.activate_external_providers()
-			elif not self.active_internal_scrapers and not self.check_sources_only: self._kill_progress_dialog()
+			if self._search_cancelled(): return False
 			self.orig_results = self.collect_results()
-			if not self.orig_results and not self.active_external and not self.check_sources_only: self._kill_progress_dialog()
+			if self._search_cancelled(): return False
 			results = self.process_results(self.orig_results)
-		if not results:
-			if self.check_sources_only: return False
-			return self._process_post_results()
-		if self.check_sources_only: return True
+		if self._search_cancelled(): return False
+		if not self.background: kodi_utils.clear_property('fs_filterless_search')
+		if self.check_sources_only or (not results and self.external_issue and not self.active_internal_scrapers):
+			self._kill_progress_dialog()
+			return bool(results)
+		if not results: return self._process_post_results()
 		if self.autoscrape: return results
 		else: return self.play_source(results)
 
 	def collect_results(self):
-		self.sources.extend(self.prescrape_sources)
+		self.sources, self.threads, self.providers = list(self.prescrape_sources), [], []
 		threads_append = self.threads.append
 		if self.active_folders: self.append_folder_scrapers(self.providers)
 		self.providers.extend(self.internal_sources())
@@ -139,11 +153,17 @@ class Sources():
 		if self.active_external or self.background:
 			if self.active_external:
 				self.external_args = (self.meta, self.external_providers, self.debrid_enabled, self.external_cache_check, self.internal_scraper_names,
-										self.prescrape_sources, self.progress_dialog, self.disabled_ext_ignored)
+										self.prescrape_sources, self.progress_dialog, self.disabled_ext_ignored, self.ext_folder, self.ignore_scrape_filters)
 				self.activate_providers('external', external, False)
-			if self.background: [i.join() for i in self.threads]
+			if self.background: self._wait_for_providers(self.threads)
 		elif self.active_internal_scrapers: self.scrapers_dialog()
 		return self.sources
+
+	def _wait_for_providers(self, threads):
+		for thread in threads:
+			while thread.is_alive():
+				if self.monitor.abortRequested(): return
+				thread.join(0.1)
 
 	def collect_prescrape_results(self):
 		threads_append = self.prescrape_threads.append
@@ -156,16 +176,17 @@ class Sources():
 		for i in self.prescrape_scrapers: threads_append(Thread(target=self.activate_providers, args=(i[0], i[1], True), name=i[2]))
 		[i.start() for i in self.prescrape_threads]
 		self.remove_scrapers.extend(i[2] for i in self.prescrape_scrapers)
-		if self.background: [i.join() for i in self.prescrape_threads]
+		if self.background: self._wait_for_providers(self.prescrape_threads)
 		else: self.scrapers_dialog()
 		return self.prescrape_sources
 
 	def process_results(self, results):
-		results = self.sort_results(results)
 		min_seeders = settings.uncached_min_seeders()
-		all_uncached_results = [i for i in results if 'Uncached' in i.get('cache_provider', '')]
-		self.uncached_results = [i for i in all_uncached_results if int(i.get('seeders', '0')) >= min_seeders]
-		results = [i for i in results if not i in all_uncached_results]
+		available, self.uncached_results = [], []
+		for item in self.sort_results(results):
+			if 'Uncached' not in item.get('cache_provider', ''): available.append(item)
+			elif int(item.get('seeders') or 0) >= min_seeders: self.uncached_results.append(item)
+		results = available
 		if self.ignore_scrape_filters: self.filters_ignored = True
 		else:
 			results = self.filter_results(results)
@@ -186,7 +207,6 @@ class Sources():
 				results = autoplay_results
 		else:
 			self.all_scrapers = list(set(self.active_internal_scrapers + self.remove_scrapers))
-			kodi_utils.clear_property('fs_filterless_search')
 		results = self.sort_first(results)
 		if self.ignore_scrape_filters: return results
 		results = self.limit_quality_numbers(results)
@@ -198,7 +218,6 @@ class Sources():
 			'provider_rank': self._get_provider_rank(i['debrid'].lower()), 'quality_rank': self._get_quality_rank(i.get('quality', 'SD')),
 			'size_rank': self._get_size_rank(i)}) for i in results]
 		results.sort(key=self.sort_function)
-		results = self._sort_uncached_results(results)
 		return results
 
 	def filter_results(self, results):
@@ -300,16 +319,23 @@ class Sources():
 
 	def activate_providers(self, module_type, function, prescrape):
 		sources = self._get_module(module_type, function).results(self.search_info)
-		if not sources: return
+		if self.cancelled or not sources: return
 		if prescrape: self.prescrape_sources.extend(sources)
 		else: self.sources.extend(sources)
 
 	def activate_external_providers(self):
-		self.external_providers = self.external_sources()
-		if not self.external_providers: self.disable_external('No External Providers Enabled')
+		try:
+			self.external_providers = external_scrapers.providers(self.ext_folder, self.disabled_ext_ignored)
+		except external_scrapers.ScraperError as error:
+			return self.disable_external(str(error))
+		except Exception as error:
+			kodi_utils.logger('External scraper', type(error).__name__)
+			return self.disable_external('Check your scraper and its dependencies in Kodi Add-ons.')
+		if not self.external_providers: self.disable_external('Enable providers in Scraper settings.')
 
 	def disable_external(self, line1=''):
-		if line1 and not getattr(self, 'check_sources_only', False): kodi_utils.notification(line1, 2000)
+		self.external_issue = True
+		if line1 and not self.background and not self.check_sources_only: kodi_utils.notification(line1, 2000)
 		try: self.active_internal_scrapers.remove('external')
 		except: pass
 		self.active_external, self.external_providers = False, []
@@ -318,12 +344,6 @@ class Sources():
 		active_sources = [i for i in self.active_internal_scrapers if i in ['easynews', 'rd_cloud', 'pm_cloud', 'ad_cloud', 'tb_cloud']]
 		try: sourceDict = [('internal', manual_function_import('scrapers.%s' % i, 'source'), i) for i in active_sources \
 												if not (prescrape and not settings.check_prescrape_sources(i, self.media_type))]
-		except: sourceDict = []
-		return sourceDict
-
-	def external_sources(self):
-		append_module_to_syspath('special://home/addons/%s/lib' % self.ext_folder)
-		try: sourceDict = manual_function_import(self.ext_name, 'sources')(specified_folders=['torrents'], ret_all=self.disabled_ext_ignored)
 		except: sourceDict = []
 		return sourceDict
 
@@ -356,7 +376,7 @@ class Sources():
 			start_time = time.time()
 			while not self.progress_dialog.iscanceled() and not monitor.abortRequested():
 				try:
-					remaining_providers = [x.getName() for x in _threads if x.is_alive() is True]
+					remaining_providers = [x.name for x in _threads if x.is_alive() is True]
 					self._process_internal_results()
 					current_progress = max((time.time() - start_time), 0)
 					line1 = ', '.join(remaining_providers).upper()
@@ -371,8 +391,6 @@ class Sources():
 		self.internal_scrapers = self._get_active_scraper_names(scraper_list)
 		if not self.internal_scrapers: return
 		_scraperDialog()
-		try: del monitor
-		except: pass
 
 	def display_results(self, results):
 		window_format, window_number = settings.results_format()
@@ -522,11 +540,6 @@ class Sources():
 		if provider == 'folders': return 0
 		else: return 1
 
-	def _sort_uncached_results(self, results):
-		uncached = [i for i in results if 'Uncached' in i.get('cache_provider', '')]
-		cached = [i for i in results if not i in uncached]
-		return cached + uncached
-
 	def get_meta(self):
 		if self.media_type == 'movie': self.meta = metadata.movie_meta('tmdb_id', self.tmdb_id, settings.tmdb_api_key(), settings.mpaa_region(), get_datetime())
 		else:
@@ -588,19 +601,12 @@ class Sources():
 		return action
 
 	def _kill_progress_dialog(self):
-		success = 0
-		try:
-			self.progress_dialog.close()
-			success += 1
-		except: pass
-		try:
-			self.progress_thread.join()
-			success += 1
-		except: pass
-		if not success == 2: kodi_utils.close_all_dialog()
-		del self.progress_dialog
-		del self.progress_thread
+		dialog, thread = self.progress_dialog, self.progress_thread
 		self.progress_dialog, self.progress_thread = None, None
+		if not dialog: return
+		try: dialog.close()
+		except RuntimeError: pass
+		if thread: thread.join(1)
 
 	@contextmanager
 	def pack_files(self, provider, magnet_url, info_hash):
@@ -630,6 +636,7 @@ class Sources():
 		if link: return FenLightPlayer().run(link, 'video')
 
 	def play_file(self, results, source={}):
+		if self._search_cancelled(): return
 		self.playback_successful, self.cancel_all_playback = None, False
 		retry_easynews = settings.easynews_playback_method('retry')
 		retry_easynews_limit = settings.easynews_playback_method_retries()
@@ -670,12 +677,10 @@ class Sources():
 			if self.playback_percent == None: return self._kill_progress_dialog()
 			if not self.resolve_dialog_made: self._make_resolve_dialog()
 			if self.background: kodi_utils.sleep(1000)
-			monitor = kodi_utils.kodi_monitor()
 			for count, item in enumerate(items, 1):
 				try:
 					kodi_utils.hide_busy_dialog()
 					if not self.progress_dialog: break
-					self.progress_dialog.reset_is_cancelled()
 					self.progress_dialog.update_resolver(text=item['resolve_display'], quality=item.get('quality'))
 					self.progress_dialog.busy_spinner()
 					if count > 1:
@@ -684,13 +689,16 @@ class Sources():
 					self.playing_filename = item['name']
 					self.playing_item = item
 					try:
-						if self.progress_dialog.iscanceled() or monitor.abortRequested(): break
+						if self._search_cancelled(): return
 						url = self.resolve_sources(item)
+						# Back applies to the whole search, even if a pending lookup succeeds.
+						if self._search_cancelled(): return
 						if url:
 							resolve_percent = 0
 							self.progress_dialog.busy_spinner('false')
 							self.progress_dialog.update_resolver(percent=resolve_percent)
 							kodi_utils.sleep(200)
+							if self._search_cancelled(): return
 							# Kodi registers a native callback listener at construction.
 							# Own it only for this resolved source, including the final stop.
 							player = getattr(self, 'player_class', FenLightPlayer)()
@@ -707,9 +715,8 @@ class Sources():
 				except: pass
 		except: self._kill_progress_dialog()
 		if self.cancel_all_playback: return self._kill_progress_dialog()
-		if not self.playback_successful or not url: self.playback_failed_action()
-		try: del monitor
-		except: pass
+		if not self.playback_successful or not url:
+			if not self._search_cancelled(): self.playback_failed_action()
 
 	def get_playback_percent(self):
 		if self.media_type == 'movie': percent = watched_status.get_progress_status_movie(watched_status.get_bookmarks_movie(), str(self.tmdb_id))

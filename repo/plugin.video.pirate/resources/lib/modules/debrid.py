@@ -4,7 +4,6 @@ from apis.real_debrid_api import RealDebridAPI
 from apis.premiumize_api import PremiumizeAPI
 from apis.alldebrid_api import AllDebridAPI
 from apis.torbox_api import TorBoxAPI
-from modules.source_utils import get_external_cache_status
 from modules.kodi_utils import show_busy_dialog, hide_busy_dialog, notification
 from modules.settings import enabled_debrids_check
 # from modules.kodi_utils import logger
@@ -47,103 +46,52 @@ def manual_add_magnet_to_cloud(params):
 def query_local_cache(hash_list):
 	return debrid_cache.get_many(hash_list) or []
 
-def add_to_local_cache(hash_list, debrid, expires=24):
-	debrid_cache.set_many(hash_list, debrid, expires)
-
 def cached_check(hash_list, cached_hashes, debrid):
-	cached_list = [i[0] for i in cached_hashes if i[1] == debrid and i[2] == 'True']
-	unchecked_list = [i for i in hash_list if not any([h for h in cached_hashes if h[0] == i and h[1] == debrid])]
-	return cached_list, unchecked_list
+	status = {row[0]: row[2] for row in cached_hashes if row[1] == debrid}
+	cached = [key for key in hash_list if status.get(key) == 'True']
+	unchecked = [key for key in hash_list if key not in status]
+	return cached, unchecked
 
-def RD_check(hash_list, cached_hashes, data, active_debrid):
-	expires = 24
-	cached_hashes, unchecked_hashes = cached_check(hash_list, cached_hashes, 'rd')
-	if unchecked_hashes:
-		results = get_external_cache_status('Real-Debrid', unchecked_hashes, data, active_debrid)
-		if results:
-			cached_append = cached_hashes.append
-			process_list = []
-			process_append = process_list.append
-			try:
-				for h in unchecked_hashes:
-					cached = 'False'
-					if h in results:
-						cached_append(h)
-						cached = 'True'
-					process_append((h, cached))
-			except:
-				for i in unchecked_hashes: process_append((i, 'False'))
-		else: process_list, expires  = [(h, 'False') for h in unchecked_hashes], 2
-		add_to_local_cache(process_list, 'rd', expires)
-	return cached_hashes
+def _cache_status(service, keys, response):
+	"""Return confirmed states only. A failed request says nothing about availability."""
+	if not isinstance(response, dict) or response.get('error') or response.get('success') is False or response.get('status') == 'error':
+		return {}
+	if service == 'rd':
+		return {key: bool(response[key].get('rd')) for key in keys if isinstance(response.get(key), dict)
+				and isinstance(response[key].get('rd'), list)}
+	if service == 'ad':
+		rows = response.get('magnets')
+		if not isinstance(rows, list) or len(rows) != len(keys): return {}
+		return {key: item['instant'] for key, item in zip(keys, rows) if isinstance(item, dict)
+				and isinstance(item.get('instant'), bool) and item.get('hash', key).lower() == key}
+	if service == 'pm':
+		rows = response.get('response')
+		if not isinstance(rows, list) or len(rows) != len(keys): return {}
+		return {key: value for key, value in zip(keys, rows) if isinstance(value, bool)}
+	rows = response.get('data')
+	if not isinstance(rows, list) or not all(isinstance(item, dict) and isinstance(item.get('hash'), str) for item in rows):
+		return {}
+	found = {item['hash'].lower() for item in rows}
+	if not found.issubset(keys): return {}
+	return {key: key in found for key in keys}
 
-def AD_check(hash_list, cached_hashes, data, active_debrid):
-	expires = 24
-	cached_hashes, unchecked_hashes = cached_check(hash_list, cached_hashes, 'ad')
-	if unchecked_hashes:
-		results = get_external_cache_status('AllDebrid', unchecked_hashes, data, active_debrid)
-		if results:
-			cached_append = cached_hashes.append
-			process_list = []
-			process_append = process_list.append
-			try:
-				for h in unchecked_hashes:
-					cached = 'False'
-					if h in results:
-						cached_append(h)
-						cached = 'True'
-					process_append((h, cached))
-			except:
-				for i in unchecked_hashes: process_append((i, 'False'))
-		else: process_list, expires  = [(h, 'False') for h in unchecked_hashes], 2
-		add_to_local_cache(process_list, 'ad', expires)
-	return cached_hashes
-
-def PM_check(hash_list, cached_hashes):
-	expires = 24
-	cached_hashes, unchecked_hashes = cached_check(hash_list, cached_hashes, 'pm')
-	if unchecked_hashes:
-		results = PremiumizeAPI().check_cache(unchecked_hashes)
-		if results:
-			cached_append = cached_hashes.append
-			process_list = []
-			process_append = process_list.append
-			try:
-				results = results['response']
-				for c, h in enumerate(unchecked_hashes):
-					cached = 'False'
-					try:
-						if results[c] is True:
-							cached_append(h)
-							cached = 'True'
-					except: pass
-					process_append((h, cached))
-			except:
-				for i in unchecked_hashes: process_append((i, 'False'))
-		else: process_list, expires  = [(h, 'False') for h in unchecked_hashes], 2
-		add_to_local_cache(process_list, 'pm', expires)
-	return cached_hashes
-
-def TB_check(hash_list, cached_hashes):
-	expires = 24
-	cached_hashes, unchecked_hashes = cached_check(hash_list, cached_hashes, 'tb')
-	if unchecked_hashes:
-		results = TorBoxAPI().check_cache(unchecked_hashes)
-		if results:
-			cached_append = cached_hashes.append
-			process_list = []
-			process_append = process_list.append
-			try:
-				data = results['data']
-				results = [i['hash'] for i in data]
-				for h in unchecked_hashes:
-					cached = 'False'
-					if h in results:
-						cached_append(h)
-						cached = 'True'
-					process_append((h, cached))
-			except:
-				for i in unchecked_hashes: process_append((i, 'False'))
-		else: process_list, expires  = [(h, 'False') for h in unchecked_hashes], 2
-		add_to_local_cache(process_list, 'tb', expires)
-	return cached_hashes
+def check_availability(provider, hash_list, cached_hashes, stopped):
+	service, factory = {'Real-Debrid': ('rd', RealDebridAPI), 'AllDebrid': ('ad', AllDebridAPI),
+						'Premiumize.me': ('pm', PremiumizeAPI), 'TorBox': ('tb', TorBoxAPI)}[provider]
+	hits, unchecked = cached_check(hash_list, cached_hashes, service)
+	confirmed = {}
+	if unchecked and not stopped():
+		# Use the account's own client. Never send account tokens to a scraper.
+		client = factory()
+		for index in range(0, len(unchecked), 100):
+			if stopped(): break
+			keys = unchecked[index:index + 100]
+			try: status = _cache_status(service, keys, client.check_cache(keys))
+			except Exception: break
+			if not status: break
+			confirmed.update(status)
+	# Optional checks may be unsupported. In that case retain normal resolution.
+	if service in ('rd', 'ad'):
+		hits.extend(key for key in unchecked if key not in confirmed)
+	hits.extend(key for key, available in confirmed.items() if available)
+	return set(hits), service, [(key, str(value)) for key, value in confirmed.items()]

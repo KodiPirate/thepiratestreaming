@@ -3,6 +3,7 @@ import re
 import time
 import requests
 from threading import Thread
+from apis.cache_check import request_status
 from caches.main_cache import cache_object
 from caches.settings_cache import get_setting, set_setting
 from modules.utils import copy2clip, make_qrcode, make_tinyurl
@@ -75,8 +76,9 @@ class AllDebridAPI:
 		return response
 
 	def check_cache(self, hashes):
-		data = {'magnets[]': hashes}
-		response = self._post('magnet/instant', data)
+		response = request_status(self.base_url + 'magnet/instant', self.token,
+								  data={'magnets[]': hashes}, params={'agent': self.user_agent})
+		if isinstance(response, dict) and response.get('status') == 'success': return response.get('data')
 		return response
 
 	def check_single_magnet(self, hash_string):

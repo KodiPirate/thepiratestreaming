@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from contextlib import contextmanager
 from urllib.parse import urlencode
+from apis.cache_check import request_status
 from caches.settings_cache import get_setting, set_setting
 from caches.main_cache import cache_object
 from modules.source_utils import supported_video_extensions, seas_ep_filter, extras
@@ -92,8 +93,8 @@ class TorBoxAPI:
 		return self._get('torrents/checkcached', data={'hash': _hash, 'format': 'list'})
 
 	def check_cache(self, hashlist):
-		data = {'hashes': hashlist}
-		return self._post('torrents/checkcached', params={'format': 'list'}, json=data)
+		return request_status('https://api.torbox.app/v1/api/torrents/checkcached', self.token,
+							  params={'format': 'list'}, json={'hashes': hashlist})
 
 	def create_transfer(self, magnet_url):
 		result = self.add_magnet(magnet_url)
@@ -189,4 +190,3 @@ class TorBoxAPI:
 		return True
 
 TorBox = TorBoxAPI()
-

@@ -3,6 +3,7 @@ import re
 import time
 import requests
 from threading import Thread
+from apis.cache_check import request_status
 from caches.main_cache import cache_object
 from caches.settings_cache import get_setting, set_setting
 from modules.utils import copy2clip, make_tinyurl, make_qrcode
@@ -103,9 +104,8 @@ class RealDebridAPI:
 		return self._get(url)
 
 	def check_cache(self, hashes):
-		hash_string = '/'.join(hashes)
-		url = 'torrents/instantAvailability/%s' % hash_string
-		return self._get(url)
+		url = self.base_url + 'torrents/instantAvailability/' + '/'.join(hashes)
+		return request_status(url, self.token)
 
 	def check_hash(self, hash_string):
 		url = 'torrents/instantAvailability/%s' % hash_string
@@ -379,4 +379,3 @@ class RealDebridAPI:
 		return True
 
 RealDebrid = RealDebridAPI()
-

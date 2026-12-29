@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<settings version="1">
+    <!--Provider switches adapted from CocoScrapers by KodiPirate on 2026-12-27.-->
+    <section id="script.module.thepiratescrapers">
+        <category id="torrents" label="32052" help="32001">
+            <group id="1">
+                <setting id="disable" type="action" label="32013">
+                    <level>0</level>
+                    <data>RunScript(script.module.thepiratescrapers,disable)</data>
+                    <control type="button" format="action" />
+                </setting>
+                <setting id="enable" type="action" label="32014">
+                    <level>0</level>
+                    <data>RunScript(script.module.thepiratescrapers,enable)</data>
+                    <control type="button" format="action" />
+                </setting>
+                <setting id="packs" type="action" label="32015">
+                    <level>0</level>
+                    <data>RunScript(script.module.thepiratescrapers,packs)</data>
+                    <control type="button" format="action" />
+                </setting>
+            </group>
+            <group id="2">
+                <setting id="filter.undesirables" type="boolean" label="32016">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle" />
+                </setting>
+                <setting id="keywords" type="action" label="32046">
+                    <level>0</level>
+                    <data>RunScript(script.module.thepiratescrapers,keywords)</data>
+                    <control type="button" format="action" />
+                </setting>
+                <setting id="edit" type="action" label="32048">
+                    <level>0</level>
+                    <data>RunScript(script.module.thepiratescrapers,edit)</data>
+                    <control type="button" format="action" />
+                </setting>
+                <setting id="remove" type="action" label="32049">
+                    <level>0</level>
+                    <data>RunScript(script.module.thepiratescrapers,remove)</data>
+                    <control type="button" format="action" />
+                </setting>
+                <setting id="clear" type="action" label="32140">
+                    <level>0</level>
+                    <data>RunScript(script.module.thepiratescrapers,clear)</data>
+                    <control type="button" format="action" />
+                </setting>
+                <setting id="filter.foreign.single.audio" type="boolean" label="32017">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle" />
+                </setting>
+            </group>
+            <group id="3">
+                <setting id="provider.1337x" type="boolean" label="32101">
+                    <level>0</level>
+                    <default>false</default>
+                    <control type="toggle" />
+                </setting>
+                <setting id="provider.bitcq" type="boolean" label="32137">
+                    <level>0</level>
+                    <default>false</default>
+                    <control type="toggle" />
+                </setting>
+                <setting id="provider.bitlord" type="boolean" label="32103">
+                    <level>0</level>
+                    <default>false</default>
+                    <control type="toggle" />
+                </setting>
+                <setting id="provider.bitsearch" type="boolean" label="32138">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle" />
+                </setting>
+                <setting id="provider.ext" type="boolean" label="32131">
+                    <level>0</level>
+                    <default>false</default>
+                    <control type="toggle" />
+                </setting>
+                <setting id="provider.extratorrent" type="boolean" label="32106">
+                    <level>0</level>
+                    <default>false</default>
+                    <control type="toggle" />
+                </setting>
+                <setting id="provider.eztv" type="boolean" label="32107">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle" />
+                </setting>
+                <setting id="provider.glodls" type="boolean" label="32108">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle" />
+                </setting>
+                <setting id="provider.ibit" type="boolean" label="32543">
+                    <level>0</level>
+                    <default>false</default>
+                    <control type="toggle" />
+                </setting>
+                <setting id="provider.isohunt2" type="boolean" label="32110">
+                    <level>0</level>
+                    <default>false</default>
+                    <control type="toggle" />
+                </setting>
+                <setting id="provider.kickass2" type="boolean" label="32111">
+                    <level>0</level>
+                    <default>false</default>
+                    <control type="toggle" />
+                </setting>
+                <setting id="provider.limetorrents" type="boolean" label="32112">
+                    <level>0</level>
+                    <default>false</default>
+                    <control type="toggle" />
+                </setting>
+                <setting id="provider.magnetdl" type="boolean" label="32114">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle" />
+                </setting>
+                <setting id="provider.nyaa" type="boolean" label="32116">
+                    <level>0</level>
+                    <default>false</default>
+                    <control type="toggle" />
+                </setting>
+                <setting id="provider.piratebay" type="boolean" label="32117">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle" />
+                </setting>
+                <setting id="provider.torlock" type="boolean" label="32121">
+                    <level>0</level>
+                    <default>false</default>
+                    <control type="toggle" />
+                </setting>
+                <setting id="provider.torrentapi" type="boolean" label="32122">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle" />
+                </setting>
+                <setting id="provider.torrentdownload" type="boolean" label="32123">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle" />
+                </setting>
+                <setting id="provider.torrentfunk" type="boolean" label="32124">
+                    <level>0</level>
+                    <default>false</default>
+                    <control type="toggle" />
+                </setting>
+                <setting id="provider.torrentgalaxy" type="boolean" label="32125">
+                    <level>0</level>
+                    <default>false</default>
+                    <control type="toggle" />
+                </setting>
+                <setting id="provider.torrentio" type="boolean" label="32139">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle" />
+                </setting>
+                <setting id="provider.torrentproject2" type="boolean" label="32136">
+                    <level>0</level>
+                    <default>false</default>
+                    <control type="toggle" />
+                </setting>
+                <setting id="provider.torrentz2" type="boolean" label="32130">
+                    <level>0</level>
+                    <default>false</default>
+                    <control type="toggle" />
+                </setting>
+                <setting id="provider.yourbittorrent" type="boolean" label="32126">
+                    <level>0</level>
+                    <default>false</default>
+                    <control type="toggle" />
+                </setting>
+                <setting id="provider.ytsmx" type="boolean" label="32127">
+                    <level>0</level>
+                    <default>false</default>
+                    <control type="toggle" />
+                </setting>
+            </group>
+            <group id="4">
+                <setting id="filter.custom" label="32002" type="string">
+                    <level>0</level>
+                    <default>[]</default>
+                    <visible>false</visible>
+                    <control type="edit" format="string" />
+                </setting>
+                <setting id="filter.excluded" label="32002" type="string">
+                    <level>0</level>
+                    <default>[]</default>
+                    <visible>false</visible>
+                    <control type="edit" format="string" />
+                </setting>
+                <setting id="preferences.state" label="32002" type="string">
+                    <level>0</level>
+                    <default>new</default>
+                    <visible>false</visible>
+                    <control type="edit" format="string" />
+                </setting>
+            </group>
+        </category>
+    </section>
+</settings>

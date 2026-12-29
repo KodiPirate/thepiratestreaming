@@ -8,6 +8,7 @@ Titan by marcelveldt, Titan BINGIE by cartman.dos, and BINGIE MOD by AchillesPun
 [B]Kodi and tools[/B]
 Kodi by Team Kodi. Kodi Texture Tool by kittmaster. TMDb Helper by jurialmunkey.
 Skin Shortcuts by BigNoid, marcelveldt, SiLVO, anxdpanic and contributors. CocoScrapers by CocoJoe.
+ThePirateScrapers is based on CocoScrapers and FenomScrapers. Thanks to Venom, umbrelladev, Mr-Kodi and the ParseDOM authors.
 Keyboard autocompletion by Philipp Temminghoff (phil65), sualfred, xulek and finkleandeinhorn.
 
 [B]Repository[/B]

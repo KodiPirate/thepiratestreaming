@@ -77,12 +77,16 @@ def make_databases():
 	all_locations = locations()
 	for database_name in all_locations: make_database(database_name)
 
-def connect_database(database_name):
-	dbcon = database.connect(database_locations(database_name), timeout=20, isolation_level=None, check_same_thread=False)
-	if database_name != 'trakt_db':
-		dbcon.execute('PRAGMA synchronous = OFF')
-		dbcon.execute('PRAGMA journal_mode = OFF')
-	return dbcon
+def connect_database(database_name, timeout=20):
+	dbcon = database.connect(database_locations(database_name), timeout=timeout, isolation_level=None, check_same_thread=False)
+	try:
+		if database_name != 'trakt_db':
+			dbcon.execute('PRAGMA synchronous = OFF')
+			dbcon.execute('PRAGMA journal_mode = OFF')
+		return dbcon
+	except database.Error:
+		dbcon.close()
+		raise
 
 def get_timestamp(offset=0):
 	# Offset is in HOURS multiply by 3600 to get seconds

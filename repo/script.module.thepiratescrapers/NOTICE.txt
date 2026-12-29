@@ -1,0 +1,19 @@
+ThePirateScrapers is maintained by KodiPirate. Licensed under GNU GPL
+version 3. See LICENSE. The Python sources and settings are included.
+
+Based on the torrent providers, release matching and settings in CocoScrapers
+1.0.11-1 by CocoJoe, including FenomScrapers work by Venom and umbrelladev.
+English provider labels by Mr-Kodi.
+https://github.com/CocoJoe2411/repository.cocoscrapers
+Source used for this fork:
+https://github.com/KodiPirate/thepiratestreaming/tree/e0a177ea0975c0e0d1f5123ffe76e9e686a22f3b/repo/script.module.cocoscrapers
+
+The DOM parser is based on ParseDOM for XBMC plugins.
+Copyright (C) 2010-2011 Tobias Ussing and Henrik Mosgaard Jensen.
+
+Modified by KodiPirate on 2026-12-27. The provider imports, request handling,
+scheduling, profile settings and module entry points have changed.
+The original CocoScrapers add-on remains separate.
+
+Pirate branding and artwork are copyright The Pirate Streaming.
+All rights reserved for these assets.

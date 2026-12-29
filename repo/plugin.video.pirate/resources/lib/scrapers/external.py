@@ -1,272 +1,237 @@
 # -*- coding: utf-8 -*-
-import time
 import json
-import random
-from threading import Thread
+import math
+import re
+from collections import Counter, deque
+from contextlib import nullcontext
+from hashlib import sha256
+from queue import Empty, Queue
+from threading import BoundedSemaphore, Event, Thread
+from time import monotonic
+
+from caches.debrid_cache import debrid_cache
 from caches.external_cache import external_cache
 from caches.settings_cache import get_setting
 from modules import kodi_utils, source_utils
-from modules.debrid import RD_check, PM_check, AD_check ,TB_check, query_local_cache
+from modules.debrid import check_availability, query_local_cache
 from modules.utils import clean_file_name
-# logger = kodi_utils.logger
+
+MAX_WORKERS = 6
+# Cancelled sockets may still be unwinding when the next search starts.
+_PROVIDER_SLOTS = BoundedSemaphore(MAX_WORKERS)
+_ACCOUNT_SLOTS = BoundedSemaphore(4)
+MAGNET = re.compile(r'^magnet:\?xt=urn:btih:([0-9a-f]{40})(?:&|$)', re.I)
+
 
 class source:
-	def __init__(self, meta, source_dict, active_debrid, external_cache_check, internal_scrapers, prescrape_sources, progress_dialog, disabled_ext_ignored=False):
+	def __init__(self, meta, source_dict, active_debrid, external_cache_check, internal_scrapers, prescrape_sources,
+				 progress_dialog, disabled_ext_ignored=False, module_id='external', ignore_filters=False):
+		self.meta, self.source_dict, self.module_id = meta, source_dict, module_id
+		self.active_debrid, self.external_cache_check = active_debrid, external_cache_check
+		self.internal = list(internal_scrapers)
+		self.internal_results = list(prescrape_sources)
 		self.monitor = kodi_utils.kodi_monitor()
-		self.scrape_provider = 'external'
 		self.progress_dialog = progress_dialog
-		self.external_cache_check = external_cache_check
-		self.meta = meta
-		self.background = self.meta.get('background', False)
-		self.active_debrid = active_debrid
-		self.source_dict, self.host_dict = source_dict, []
-		self.sources, self.all_internal_sources, self.processed_internal_scrapers = [], [], []
-		self.processed_internal_scrapers_append = self.processed_internal_scrapers.append
-		self.internal_scrapers, self.prescrape_sources = internal_scrapers, prescrape_sources
-		self.internal_activated, self.internal_prescraped = len(self.internal_scrapers) > 0, len(self.prescrape_sources) > 0
-		self.processed_prescrape, self.threads_completed = False, False
+		self.background = meta.get('background', False)
+		self.counts = Counter(item.get('quality') for item in self.internal_results)
 		self.timeout = 60 if disabled_ext_ignored else int(get_setting('fenlight.results.timeout', '20'))
-		self.sources_total = self.sources_4k = self.sources_1080p = self.sources_720p = self.sources_sd = 0
-		self.final_total = self.final_4k = self.final_1080p = self.final_720p = self.final_sd = 0
-		self.count_tuple = (('sources_4k', '4K', self._quality_length), ('sources_1080p', '1080p', self._quality_length), ('sources_720p', '720p', self._quality_length),
-							('sources_sd', '', self._quality_length_sd), ('sources_total', '', self.quality_length_final))
-		self.count_tuple_final = (('final_4k', '4K', self._quality_length), ('final_1080p', '1080p', self._quality_length), ('final_720p', '720p', self._quality_length),
-									('final_sd', '', self._quality_length_sd), ('final_total', '', self.quality_length_final))
-		self.debrid_runners = {'Real-Debrid': ('Real-Debrid', RD_check), 'Premiumize.me': ('Premiumize.me', PM_check),
-							'AllDebrid': ('AllDebrid', AD_check),'TorBox': ('TorBox', TB_check)}
+		self.session, self.filters = None, None
+		self.ignore_filters = ignore_filters
 
 	def results(self, info):
-		if not self.source_dict: return
+		if not self.source_dict or self._cancelled(): return []
 		try:
-			self.media_type, self.tmdb_id, self.orig_title = info['media_type'], str(info['tmdb_id']), info['title']
-			self.season, self.episode, self.total_seasons = info['season'], info['episode'], info['total_seasons']
-			self.title, self.year = source_utils.normalize(info['title']), info['year']
-			ep_name, aliases = source_utils.normalize(info['ep_name']), info['aliases']
+			self.media_type, self.tmdb_id = info['media_type'], str(info['tmdb_id'])
+			self.title, self.year = source_utils.normalize(info['title']), str(info['year'])
 			self.single_expiry, self.season_expiry, self.show_expiry = info['expiry_times']
-			if self.media_type == 'movie':
-				self.season_divider, self.show_divider = 0, 0
-				self.data = {'imdb': info['imdb_id'], 'title': self.title, 'aliases': aliases, 'year': self.year}
-			else:
-				try: self.season_divider = [int(x['episode_count']) for x in self.meta['season_data'] if int(x['season_number']) == int(self.meta['season'])][0]
-				except: self.season_divider = 1
-				self.show_divider = int(self.meta['total_aired_eps'])
-				self.data = {'imdb': info['imdb_id'], 'tvdb': info['tvdb_id'], 'tvshowtitle': self.title, 'aliases': aliases,'year': self.year,
-							'title': ep_name, 'season': str(self.season), 'episode': str(self.episode)}
-		except: return []
+			self.data = {'imdb': info['imdb_id'], 'title': self.title, 'aliases': info['aliases'], 'year': self.year}
+			self.season = self.episode = ''
+			self.season_packs = self.show_packs = False
+			if self.media_type != 'movie':
+				self.season, self.episode = int(info['season']), int(info['episode'])
+				self.total_seasons = info['total_seasons']
+				self.season_packs, self.show_packs = source_utils.pack_enable_check(self.meta, self.season, self.episode)
+				try:
+					self.season_divider = next(max(1, int(item['episode_count'])) for item in self.meta.get('season_data') or ()
+											   if int(item['season_number']) == self.season)
+				except (StopIteration, KeyError, TypeError, ValueError): self.season_divider = 1
+				try: self.show_divider = max(1, int(self.meta.get('total_aired_eps') or 1))
+				except (TypeError, ValueError): self.show_divider = 1
+				self.data.update(tvdb=info['tvdb_id'], tvshowtitle=self.title, title=source_utils.normalize(info['ep_name']),
+								 season=str(self.season), episode=str(self.episode))
+		except (KeyError, ValueError, TypeError): return []
+		self.namespace = self.module_id
+		if self.module_id == 'script.module.thepiratescrapers':
+			from thepiratescrapers import client, filters
+			self.session, self.filters = client.search_session, filters.snapshot(self.ignore_filters)
+			self.namespace += ':' + sha256(repr(self.filters).encode()).hexdigest()[:16]
 		return self.get_sources()
 
+	def _cancelled(self):
+		return self.monitor.abortRequested() or (not self.background and self.progress_dialog.iscanceled())
+
+	def _progress(self, names, percent):
+		counts = self.counts
+		sd = sum(counts[key] for key in ('SD', 'CAM', 'TELE', 'SYNC'))
+		self.progress_dialog.update_scraper(sd, counts['720p'], counts['1080p'], counts['4K'],
+											sum(counts.values()), ', '.join(names).upper(), percent)
+
+	def _run(self, tasks, work, timeout, include_internal=False):
+		"""Workers return batches. Only this caller publishes results or writes caches."""
+		start, stop = monotonic(), Event()
+		deadline = start + timeout
+		queue, pending, remaining = Queue(), deque(tasks.items()), dict.fromkeys(tasks)
+
+		def stopped():
+			return stop.is_set() or monotonic() >= deadline
+
+		slots = _PROVIDER_SLOTS if include_internal else _ACCOUNT_SLOTS
+
+		def worker():
+			try:
+				while not stopped():
+					try: name, value = pending.popleft()
+					except IndexError: return
+					try:
+						for batch in work(name, value, deadline, stopped):
+							if stopped(): return
+							queue.put((name, batch))
+					except Exception as exc:
+						if not stopped(): kodi_utils.logger('Scraper', '%s (%s)' % (name, type(exc).__name__))
+					finally:
+						queue.put((name, None))
+			finally:
+				slots.release()
+
+		threads, refresh, received = [], start, False
+		try:
+			while not self._cancelled() and not stopped():
+				while pending and len(threads) < MAX_WORKERS and slots.acquire(blocking=False):
+					try:
+						thread = Thread(target=worker, name='PirateScraper')
+						thread.start()
+						threads.append(thread)
+					except RuntimeError:
+						slots.release()
+						break
+				now = monotonic()
+				# Keep Next Up responsive once the faster providers have returned.
+				if self.background and include_internal and received and len(remaining) <= 5:
+					deadline = min(deadline, start + 2.5)
+				if not self.background and (now >= refresh or not remaining):
+					if include_internal: self._internal_progress()
+					names = list(remaining) + (self.internal if include_internal else [])
+					self._progress(names, int(100 * (now - start) / timeout))
+					refresh = now + 0.1
+				if not remaining and (self.background or not include_internal or not self.internal): break
+				try: name, batch = queue.get(timeout=min(0.04, max(0, deadline - now)))
+				except Empty: continue
+				if batch is None: del remaining[name]
+				elif not self._cancelled() and not stopped():
+					received = True
+					yield name, batch
+		finally:
+			stop.set()
+			# An outstanding socket may need its read timeout. Never wait for it on Back.
+			if not remaining:
+				for thread in threads: thread.join()
+
+	def _internal_progress(self):
+		for name in self.internal[:]:
+			key = 'fenlight.internal_results.%s' % name
+			value = kodi_utils.get_property(key)
+			if not value: continue
+			self.internal.remove(name)
+			if value == 'checked': continue
+			try: rows = json.loads(value)
+			except ValueError: continue
+			if isinstance(rows, list):
+				self.internal_results.extend(rows)
+				self.counts.update(item.get('quality') for item in rows if isinstance(item, dict))
+			kodi_utils.set_property(key, 'checked')
+
+	def _provider(self, name, factory, deadline, stopped):
+		# The three parsers can share one connection and one identical response.
+		with self.session(deadline, stopped, self.filters) if self.session else nullcontext() as search:
+			jobs = [('', self.season, self.episode, self.single_expiry)]
+			if self.season_packs and getattr(factory, 'pack_capable', False):
+				jobs.append(('season', self.season, '', self.season_expiry))
+				if self.show_packs: jobs.append(('show', '', '', self.show_expiry))
+			for pack, season, episode, expiry in jobs:
+				if stopped(): return
+				key = (self.namespace + ':' + name, self.media_type, self.tmdb_id, self.title, self.year, season, episode)
+				rows = external_cache.get(*key)
+				if stopped(): return
+				write = False
+				if rows is None:
+					try:
+						instance = factory()
+						if not pack: raw = instance.sources(self.data.copy(), [])
+						elif pack == 'season': raw = instance.sources_packs(self.data.copy(), [])
+						else: raw = instance.sources_packs(self.data.copy(), [], search_series=True, total_seasons=self.total_seasons)
+						if stopped(): return
+						rows = self.process_sources(name, raw)
+						write = rows and (not search or not search.errors)
+					except Exception as exc:
+						if not stopped(): kodi_utils.logger('Scraper', '%s (%s)' % (name, type(exc).__name__))
+						continue
+				if rows: yield pack, rows, key if write else None, expiry
+
 	def get_sources(self):
-		def _scraperDialog():
-			kodi_utils.hide_busy_dialog()
-			kodi_utils.sleep(200)
-			start_time = time.time()
-			while not self.progress_dialog.iscanceled() and not self.monitor.abortRequested():
+		capability = 'hasMovies' if self.media_type == 'movie' else 'hasEpisodes'
+		tasks = {name: factory for name, factory in self.source_dict if getattr(factory, capability, True)}
+		if not self.background: kodi_utils.hide_busy_dialog()
+		results = {}
+		for name, (pack, rows, key, expiry) in self._run(tasks, self._provider, self.timeout, include_internal=True):
+			if key: external_cache.set(*key, rows, expiry)
+			for row in rows:
 				try:
-					alive_threads = [x.getName() for x in self.threads if x.is_alive()]
-					if self.internal_activated or self.internal_prescraped: alive_threads.extend(self.process_internal_results())
-					line1 =  ', '.join(alive_threads).upper()
-					percent = (max((time.time() - start_time), 0)/float(self.timeout))*100
-					self.progress_dialog.update_scraper(self.sources_sd, self.sources_720p, self.sources_1080p, self.sources_4k, self.sources_total, line1, percent)
-					if self.threads_completed:
-						len_alive_threads = len(alive_threads)
-						if len_alive_threads == 0 or percent >= 100: break
-					elif percent >= 100: break
-					kodi_utils.sleep(100)
-				except: pass
-			return
-		def _background():
-			kodi_utils.sleep(1500)
-			end_time = time.time() + self.timeout
-			while time.time() < end_time:
-				alive_threads = [x for x in self.threads if x.is_alive()]
-				len_alive_threads = len(alive_threads)
-				kodi_utils.sleep(1000)
-				if len_alive_threads <= 5: return
-				if len(self.sources) >= 100 * len_alive_threads: return
-		self.threads = []
-		self.threads_append = self.threads.append
-		if self.media_type == 'movie': Thread(target=self.process_movie_threads).start()
-		else:
-			self.source_dict = [i for i in self.source_dict if i[1].hasEpisodes]
-			self.season_packs, self.show_packs = source_utils.pack_enable_check(self.meta, self.season, self.episode)
-			if self.season_packs:
-				self.source_dict = [(i[0], i[1], '') for i in self.source_dict]
-				pack_capable = [i for i in self.source_dict if i[1].pack_capable]
-				if pack_capable:
-					self.source_dict.extend([(i[0], i[1], 'Season') for i in pack_capable])
-					if self.show_packs: self.source_dict.extend([(i[0], i[1], 'Show') for i in pack_capable])
-					random.shuffle(self.source_dict)
-					self.source_dict.sort(key=lambda k: k[2])
-			Thread(target=self.process_episode_threads).start()
-		if self.background: _background()
-		else: _scraperDialog()
-		current_results = list(self.sources)
-		if current_results: return self.process_results(current_results)
-		return []
-
-	def process_movie_threads(self):
-		for i in self.source_dict:
-			provider, module = i[0], i[1]
-			threaded_object = Thread(target=self.get_movie_source, args=(provider, module), name=provider)
-			threaded_object.start()
-			self.threads_append(threaded_object)
-		self.threads_completed = True
-
-	def process_episode_threads(self):
-		for i in self.source_dict:
-			provider, module = i[0], i[1]
-			try: pack_arg = i[2]
-			except: pack_arg = ''
-			if pack_arg: provider_display = '%s (%s)' % (i[0], i[2])
-			else: provider_display = provider
-			threaded_object = Thread(target=self.get_episode_source, args=(provider, module, pack_arg), name=provider_display)
-			threaded_object.start()
-			self.threads_append(threaded_object)
-		self.threads_completed = True
-
-	def get_movie_source(self, provider, module):
-		sources = external_cache.get(provider, self.media_type, self.tmdb_id, self.title, self.year, '', '')
-		if sources == None:
-			sources = module().sources(self.data, self.host_dict)			
-			sources = self.process_sources(provider, sources)
-			if not sources: expiry_hours = 1
-			else: expiry_hours = self.single_expiry
-			external_cache.set(provider, self.media_type, self.tmdb_id, self.title, self.year, '', '', sources, expiry_hours)
-		if sources:
-			if not self.background: self.process_quality_count(sources)
-			self.sources.extend(sources)
-		del module
-
-	def get_episode_source(self, provider, module, pack):
-		if pack in ('Season', 'Show'):
-			if pack == 'Show': s_check = ''
-			else: s_check = self.season
-			e_check = ''
-		else: s_check, e_check = self.season, self.episode
-		sources = external_cache.get(provider, self.media_type, self.tmdb_id, self.title, self.year, s_check, e_check)
-		if sources == None:
-			if pack == 'Show':
-				expiry_hours = self.show_expiry
-				sources = module().sources_packs(self.data, self.host_dict, search_series=True, total_seasons=self.total_seasons)
-			elif pack == 'Season':
-				expiry_hours = self.season_expiry
-				sources = module().sources_packs(self.data, self.host_dict)
-			else:
-				expiry_hours = self.single_expiry
-				sources = module().sources(self.data, self.host_dict)
-			sources = self.process_sources(provider, sources)
-			if not sources: expiry_hours = 1
-			external_cache.set(provider, self.media_type, self.tmdb_id, self.title, self.year, s_check, e_check, sources, expiry_hours)
-		if sources:
-			if pack == 'Season': sources = [i for i in sources if not 'episode_start' in i or i['episode_start'] <= self.episode <= i['episode_end']]
-			elif pack == 'Show': sources = [i for i in sources if i['last_season'] >= self.season]
-			if not self.background: self.process_quality_count(sources)
-			self.sources.extend(sources)
-		del module
+					if pack == 'season' and 'episode_start' in row and not int(row['episode_start']) <= self.episode <= int(row['episode_end']): continue
+					if pack == 'show' and int(row['last_season']) < self.season: continue
+					if row['hash'] in results: continue
+					self.counts[row['quality']] += 1
+					results[row['hash']] = row
+				except (KeyError, TypeError, ValueError): continue
+		if not results or self._cancelled(): return []
+		return self.process_results(results)
 
 	def process_results(self, results):
-		def _process_duplicates(all_results):
-			unique_urls, unique_hashes = set(), set()
-			unique_urls_add, unique_hashes_add = unique_urls.add, unique_hashes.add
-			for provider in all_results:
-				try:
-					url = provider['url'].lower()
-					if url not in unique_urls:
-						unique_urls_add(url)
-						if 'hash' in provider:
-							_hash = provider['hash']
-							if len(_hash) == 40 and _hash not in unique_hashes:
-								unique_hashes_add(provider['hash'])
-								yield provider
-						else: yield provider
-				except: yield provider
-		def _process_cache_check(provider, function):
-			if provider in ('Real-Debrid', 'AllDebrid'):
-				if self.external_cache_check: cached = function(hash_list, cached_hashes, self.data, self.active_debrid)
-				else: cached = hash_list
-			else: cached = function(hash_list, cached_hashes)
-			if not self.background: self.process_quality_count_final([i for i in results if i['hash'] in cached])
-			final_results.extend([dict(i, **{'cache_provider': provider if i['hash'] in cached else 'Uncached %s' % provider, 'debrid': provider}) for i in results])
-		def _debrid_check_dialog():
-			self.progress_dialog.reset_is_cancelled()
-			start_time, timeout = time.time(), 20
-			while not self.progress_dialog.iscanceled() and not self.monitor.abortRequested():
-				try:
-					remaining_debrids = [x.getName() for x in debrid_check_threads if x.is_alive() is True]
-					current_progress = max((time.time() - start_time), 0)
-					line1 = ', '.join(remaining_debrids).upper()
-					percent = int((current_progress/float(timeout))*100)
-					self.progress_dialog.update_scraper(self.final_sd, self.final_720p, self.final_1080p, self.final_4k, self.final_total, line1, percent)
-					kodi_utils.sleep(100)
-					if len(remaining_debrids) == 0: break
-					if percent >= 100: break
-				except: pass
-		try:
-			if not self.background and self.all_internal_sources: self.process_quality_count_final(self.all_internal_sources)
-			final_results = []
-			results = list(_process_duplicates(results))
-			hash_list = list(set([i['hash'] for i in results]))
-			cached_hashes = query_local_cache(hash_list)
-			debrid_check_threads = [Thread(target=_process_cache_check, args=self.debrid_runners[item], name=item) for item in self.active_debrid]
-			[i.start() for i in debrid_check_threads]
-			if self.background: [i.join() for i in debrid_check_threads]
-			else: _debrid_check_dialog()
-			return final_results
-		except: return []
+		hashes = list(results)
+		tasks = {name: None for name in self.active_debrid}
+		direct = set() if self.external_cache_check else {'Real-Debrid', 'AllDebrid'}
+		status = {name: results.keys() for name in tasks if name in direct}
+		for name in status: tasks.pop(name)
+		if tasks:
+			cached = query_local_cache(hashes)
+			self.counts = Counter(item.get('quality') for item in self.internal_results if isinstance(item, dict))
+
+			def check(name, value, deadline, stopped):
+				yield check_availability(name, hashes, cached, stopped)
+
+			for name, (hits, service, updates) in self._run(tasks, check, 20):
+				if updates: debrid_cache.set_many(updates, service)
+				self.counts.update(results[key]['quality'] for key in hits)
+				status[name] = hits
+		if self._cancelled(): return []
+		return [dict(row, cache_provider=name if key in status[name] else 'Uncached %s' % name, debrid=name)
+				for name in self.active_debrid if name in status for key, row in results.items()]
 
 	def process_sources(self, provider, sources):
-		try:
-			for i in sources:
-				try:
-					i_get = i.get
-					size, size_label, divider = 0, None, None
-					if 'hash' in i:
-						_hash = i_get('hash').lower()
-						i['hash'] = str(_hash)
-					display_name = clean_file_name(source_utils.normalize(i['name'].replace('html', ' ').replace('+', ' ').replace('-', ' ')))
-					if 'name_info' in i: quality, extraInfo = source_utils.get_file_info(name_info=i_get('name_info'))
-					else: quality, extraInfo = source_utils.get_file_info(url=i_get('url'))
-					try:
-						size = i_get('size')
-						if 'package' in i and provider not in ('torrentio', 'knightcrawler', 'selfhosted'):
-							if i_get('package') == 'season': divider = self.season_divider
-							else: divider = self.show_divider
-							size = float(size) / divider
-						size_label = '%.2f GB' % size
-					except: pass
-					i.update({'provider': provider, 'display_name': display_name, 'external': True, 'scrape_provider': self.scrape_provider, 'extraInfo': extraInfo,
-							'quality': quality, 'size_label': size_label, 'size': round(size, 2)})
-				except: pass
-		except: pass
-		return sources
-
-	def process_quality_count(self, sources):
-		for item in self.count_tuple: setattr(self, item[0], getattr(self, item[0]) + item[2](sources, item[1]))
-	
-	def process_quality_count_final(self, sources):
-		for item in self.count_tuple_final: setattr(self, item[0], getattr(self, item[0]) + item[2](sources, item[1]))
-
-	def process_internal_results(self):
-		if self.internal_prescraped and not self.processed_prescrape:
-			self.all_internal_sources += self.prescrape_sources
-			self.process_quality_count(self.prescrape_sources)
-			self.processed_prescrape = True
-		for i in self.internal_scrapers:
-			win_property = kodi_utils.get_property('fenlight.internal_results.%s' % i)
-			if win_property in ('checked', '', None): continue
-			try: internal_sources = json.loads(win_property)
-			except: continue
-			kodi_utils.set_property('fenlight.internal_results.%s' % i, 'checked')
-			self.all_internal_sources += internal_sources
-			self.processed_internal_scrapers_append(i)
-			self.process_quality_count(internal_sources)
-		return [i for i in self.internal_scrapers if not i in self.processed_internal_scrapers]
-
-	def _quality_length(self, items, quality):
-		return len([i for i in items if i['quality'] == quality])
-
-	def _quality_length_sd(self, items, dummy):
-		return len([i for i in items if i['quality'] in ('SD', 'CAM', 'TELE', 'SYNC')])
-
-	def quality_length_final(self, items, dummy):
-		return len(items)
+		results = {}
+		for raw in sources or ():
+			try:
+				key = raw['hash'].lower()
+				match = MAGNET.match(raw['url'])
+				if not match or match.group(1).lower() != key or key in results: continue
+				display = clean_file_name(source_utils.normalize(raw['name'].replace('html', ' ').replace('+', ' ').replace('-', ' ')))
+				if 'name_info' in raw: quality, extra = source_utils.get_file_info(name_info=raw['name_info'])
+				else: quality, extra = source_utils.get_file_info(url=raw['url'])
+				size = float(raw.get('size') or 0)
+				if not math.isfinite(size) or size < 0: continue
+				if 'package' in raw and provider not in ('torrentio', 'knightcrawler', 'selfhosted'):
+					size /= self.season_divider if raw['package'] == 'season' else self.show_divider
+				results[key] = dict(raw, hash=key, provider=provider, display_name=display, external=True, scrape_provider='external',
+									extraInfo=extra, quality=quality, size_label='%.2f GB' % size, size=round(size, 2),
+									seeders=int(raw.get('seeders') or 0))
+			except (AttributeError, KeyError, ValueError, TypeError, OverflowError): continue
+		return list(results.values())

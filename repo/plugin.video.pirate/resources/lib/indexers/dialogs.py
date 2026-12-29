@@ -390,33 +390,21 @@ def limit_number_total_choice(params):
 	set_setting('results.limit_number_total_name', choice['name'])
 
 def external_scraper_choice(params):
-	from modules.utils import append_module_to_syspath, manual_function_import
+	from modules import external_scrapers
+	results = external_scrapers.choices()
+	if not results:
+		return kodi_utils.ok_dialog(text='Install or enable ThePirateScrapers in Kodi Add-ons and try again.')
+	items = [{'line1': item['name'], 'icon': item['thumbnail']} for item in results]
+	choice = kodi_utils.select_dialog(results, items=json.dumps(items))
+	if not choice: return
 	try:
-		results = kodi_utils.jsonrpc_get_addons('xbmc.python.module')
-		results = [i for i in results if kodi_utils.addon_enabled(i['addonid'])]
-	except: return
-	list_items = [{'line1': i['name'], 'icon': i['thumbnail']} for i in results]
-	kwargs = {'items': json.dumps(list_items)}
-	choice = kodi_utils.select_dialog(results, **kwargs)
-	if choice == None: return
-	module_id, module_name = choice['addonid'], choice['name']
-	success = False
-	try:
-		append_module_to_syspath('special://home/addons/%s/lib' % module_id)
-		main_folder_name = module_id.split('.')[-1]
-		sourceDict = manual_function_import(main_folder_name, 'sources')(specified_folders=['torrents'])
-		success = True
-	except: pass
-	if success:
-		try:
-			set_setting('external_scraper.module', module_id)
-			set_setting('external_scraper.name', module_name)
-			set_setting('provider.external', 'true')
-			kodi_utils.ok_dialog(text='Success.[CR][B]%s[/B] set as External Scraper' % module_name)
-		except: kodi_utils.ok_dialog(text='Error')
-	else:
-		kodi_utils.ok_dialog(text='The [B]%s[/B] Module is not compatible.[CR]Please choose a different Module...' % module_name.upper())
-		return external_scraper_choice(params)
+		if not external_scrapers.select(choice['addonid'], choice['name']): return
+	except external_scrapers.ScraperError as error:
+		return kodi_utils.ok_dialog(text=str(error))
+	except Exception as error:
+		kodi_utils.logger('Scraper setup', type(error).__name__)
+		return kodi_utils.ok_dialog(text='Could not set up this scraper. Check its dependencies and settings, then try again.')
+	kodi_utils.ok_dialog(text='External scraper set to [B]%s[/B].' % choice['name'])
 
 def audio_filters_choice(params={}):
 	from modules.source_utils import audio_filter_choices

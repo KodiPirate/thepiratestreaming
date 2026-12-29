@@ -525,11 +525,14 @@ def open_settings(provider=None):
 	open_window(('windows.settings_manager', 'SettingsManager'), 'settings_manager.xml', provider=provider)
 
 def external_scraper_settings():
+	from caches.settings_cache import get_setting
+	external = get_setting('fenlight.external_scraper.module')
+	if not external or external == 'empty_setting':
+		return ok_dialog(text='Choose a scraper in Settings > Media Sources.')
 	try:
-		external = get_property('fenlight.external_scraper.module')
-		if external in ('empty_setting', ''): return
-		execute_builtin('Addon.OpenSettings(%s)' % external)
-	except: pass
+		if addon_enabled(external): return addon(external).openSettings()
+	except RuntimeError: pass
+	ok_dialog(text='Enable the selected scraper in Kodi Add-ons or choose another scraper.')
 
 def progress_dialog(heading='', icon=None):
 	from threading import Thread

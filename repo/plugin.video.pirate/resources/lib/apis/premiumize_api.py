@@ -5,6 +5,7 @@ import time
 import requests
 from threading import Thread
 from urllib.parse import urlencode
+from apis.cache_check import request_status
 from caches.main_cache import cache_object
 from caches.settings_cache import get_setting, set_setting
 from modules.utils import copy2clip, make_qrcode
@@ -70,10 +71,7 @@ class PremiumizeAPI:
 		return response
 
 	def check_cache(self, hashes):
-		url = 'cache/check'
-		data = {'items[]': hashes}
-		response = self._post(url, data)
-		return response
+		return request_status('https://www.premiumize.me/api/cache/check', self.token, data={'items[]': hashes})
 
 	def check_single_magnet(self, hash_string):
 		cache_info = self.check_cache(hash_string)['response']
