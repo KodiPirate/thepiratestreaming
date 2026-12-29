@@ -285,5 +285,11 @@ class FenLightMonitor(Monitor):
 			kodi_utils.logger('OnNotificationActions', 'UNPAUSING ThePirateStreaming Services Due to Device Awake')
 
 kodi_utils.logger('The Pirate', 'Main Monitor Service Starting')
-FenLightMonitor().waitForAbort()
+monitor = FenLightMonitor()
+try:
+	from indexers.seasonal_webcast import watch_guide
+	watch_guide(monitor)
+except Exception as exc:
+	kodi_utils.logger('TV Guide Webcast', type(exc).__name__)
+monitor.waitForAbort()
 kodi_utils.logger('The Pirate', 'Main Monitor Service Finished')

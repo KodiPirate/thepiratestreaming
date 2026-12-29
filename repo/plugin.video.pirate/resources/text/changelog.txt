@@ -1,3 +1,8 @@
+[COLOR dodgerblue][B]Version 2.2.119[/B][/COLOR]
+- Add the Times Square New Year’s Eve 2027 webcast to the top of Live TV. Coverage starts Dec 31 at 6 PM EST.
+- Watch the Ball Drop at midnight EST. The channel leaves the Guide at 12:15 AM without stopping playback.
+- Webcast by One Times Square and Times Square Alliance.
+
 [COLOR dodgerblue][B]Version 2.2.118[/B][/COLOR]
 - Add ThePirateScrapers. Keep your current scraper or switch in Settings > Media Sources.
 - Keep provider switches and filters when moving from CocoScrapers. Fix CocoScrapers loading on Kodi Piers.

@@ -1,4 +1,4 @@
-<addon id="plugin.video.pirate" name="The Pirate Streaming" provider-name="KodiPirate" version="2.2.118">
+<addon id="plugin.video.pirate" name="The Pirate Streaming" provider-name="KodiPirate" version="2.2.119">
     <requires>
         <import addon="xbmc.python" version="3.0.0"/>
         <import addon="script.module.pil" version="1.1.7"/>
@@ -22,6 +22,6 @@
             <icon>pirate-branding-20261125-icon.png</icon>
             <fanart>pirate-branding-20261125-fanart.jpg</fanart>
         </assets>
-        <news>Add ThePirateScrapers. Keep your current scraper or switch in Media Sources. Fix CocoScrapers loading on Piers and stop pending searches when you press Back.</news>
+        <news>Add the Times Square New Year’s Eve 2027 webcast to Live TV. Coverage starts Dec 31 at 6 PM EST. The channel leaves the Guide at 12:15 AM EST on Jan 1.</news>
     </extension>
 </addon>

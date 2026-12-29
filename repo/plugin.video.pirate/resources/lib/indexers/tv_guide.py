@@ -10,6 +10,7 @@ from time import perf_counter, time
 from urllib.parse import parse_qs, quote_plus, urlparse
 
 from modules import kodi_utils
+from indexers import seasonal_webcast
 from indexers.tv_guide_guard import operation, tuning_request
 
 
@@ -947,9 +948,10 @@ def _channel_item(channel, start_time, fanart, progress_state, prevalidated=None
 		'channel': channel['id'],
 		'day_offset': str(day_offset),
 	}
-	from indexers.guide_catalog import exact_key
-	url_params['guide_slot'] = current_program.get('_rotation_slot', '')
-	url_params['guide_expected'] = exact_key(current_program, context=source_context) or ''
+	if tmdb_id:
+		from indexers.guide_catalog import exact_key
+		url_params['guide_slot'] = current_program.get('_rotation_slot', '')
+		url_params['guide_expected'] = exact_key(current_program, context=source_context) or ''
 	url = kodi_utils.build_url(url_params)
 	item.setProperties(properties)
 	progress_state['rows_added'] += 1
@@ -1099,10 +1101,18 @@ def refresh_visible_guide(params=None):
 	folder = urlparse(kodi_utils.folder_path())
 	if (folder.netloc != 'plugin.video.pirate' or parse_qs(folder.query).get('mode') != ['tvguide.main']
 			or not kodi_utils.get_visibility('Window.IsActive(Videos)')
-			or kodi_utils.get_visibility('Player.HasMedia | Container.IsUpdating')
+			or kodi_utils.get_visibility('Container.IsUpdating')
 			or kodi_utils.get_visibility('Window.IsModalDialogTopmost')
 			or kodi_utils.get_property('fenlight.tvguide_tuning') == 'true'
 			or kodi_utils.get_property('fenlight.tvguide_loading')):
+		return False
+	# The temporary row can change independently of the cached program grid.
+	# Refresh only the displayed folder, even with video playing behind it.
+	retry = parse_qs(folder.query).get('retry_channel')
+	if not retry and seasonal_webcast.phase(time()) != kodi_utils.get_property('fenlight.tvguide_webcast'):
+		kodi_utils.execute_builtin('Container.Refresh')
+		return True
+	if kodi_utils.get_visibility('Player.HasMedia'):
 		return False
 	from caches.main_cache import main_cache
 	from indexers.guide_view import cache_key as view_key, read as read_view, display_revision
@@ -1114,7 +1124,6 @@ def refresh_visible_guide(params=None):
 	view = read_view(main_cache, key, channels, now)
 	if not view or (view.get('state') == 'ready' and set(view.get('missing', ())) - set(view.get('unavailable', ()))):
 		kodi_utils.set_property('fenlight.tvguide_prepare_day', str(day_offset))
-	retry = parse_qs(folder.query).get('retry_channel')
 	if not retry and display_revision(key, view, now) == kodi_utils.get_property('fenlight.tvguide_display_revision'):
 		return False
 	if urlparse(kodi_utils.folder_path()) != folder or not kodi_utils.get_visibility('Window.IsActive(Videos)') or kodi_utils.get_visibility('Player.HasMedia | Window.IsModalDialogTopmost'):
@@ -1210,6 +1219,22 @@ def _build_directory(params, can_write, token):
 				percent = str(100 * index // len(channels))
 				kodi_utils.set_property('fenlight.tvguide_row_range', '0,' + percent)
 				kodi_utils.set_property('fenlight.tvguide_row_percent', percent)
+		# Overlay the live event after reading the cached schedules. Browsing a
+		# different guide day must never move the actual broadcast window.
+		webcast = seasonal_webcast.phase(time())
+		if webcast:
+			program = seasonal_webcast.program(webcast)
+			axis = start_time.replace(minute=start_time.minute // 30 * 30)
+			row = {'program': program, 'start': axis, 'end': axis + timedelta(hours=2),
+				'duration_minutes': (seasonal_webcast.END - seasonal_webcast.START) // 60, 'daypart': ''}
+			result = _channel_item(seasonal_webcast.CHANNEL, start_time, fanart, progress_state,
+				[program], day_offset=day_offset, schedule_rows=[row])
+			name = seasonal_webcast.CHANNEL['name']
+			result[1].getVideoInfoTag().setTitle(name)
+			result[1].setProperty('channel_name', name.replace(' — ', ' —[CR]'))
+			if pending:
+				result[1].setProperty('guide_listings_percent', str(ready_percent))
+			items.insert(0, result)
 		from xbmcplugin import addDirectoryItems
 		if not addDirectoryItems(handle, items, len(items)):
 			kodi_utils.end_directory(handle, cacheToDisc=False, succeeded=False)
@@ -1217,6 +1242,7 @@ def _build_directory(params, can_write, token):
 		kodi_utils.set_content(handle, 'files')
 		kodi_utils.set_category(handle, 'TV Guide')
 		if kodi_utils.get_property('fenlight.tvguide_loading') == token:
+			kodi_utils.set_property('fenlight.tvguide_webcast', webcast)
 			kodi_utils.set_property('fenlight.tvguide_display_revision', display_revision(key, view, start_time))
 		kodi_utils.end_directory(handle, cacheToDisc=False)
 		return True
@@ -1422,6 +1448,8 @@ def _log_remaining_workers():
 def _play_channel(params, after=None, lineup=None):
 	"""Play the current program: a random aired episode for shows, or the movie."""
 	channel_id = str(params.get('channel') or '')
+	if channel_id == seasonal_webcast.CHANNEL['id']:
+		return seasonal_webcast.play()
 	channel = next((item for item in _channels() if item.get('id') == channel_id), None)
 	channel_logo = _channel_logo(channel) if channel else ''
 	favorite_index = params.get('favorite_index', '')
